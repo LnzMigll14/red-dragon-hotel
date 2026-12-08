@@ -1,26 +1,51 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Brand colours: these become classes like bg-dragon, text-ink, border-line */
+@theme {
+  --color-dragon: #B3131C;    /* mark, primary buttons, rules */
+  --color-ember: #7A0D13;     /* hover and pressed red */
+  --color-ink: #17120F;       /* text */
+  --color-ivory: #FBF8F1;     /* page background */
+  --color-parchment: #F3EDE2; /* alternate section background */
+  --color-stone: #6B625A;     /* secondary text */
+  --color-line: #E6DED0;      /* borders */
+  --color-gold: #B08D4A;      /* thin ornament only, never text */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); /* snappy UI motion */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --animate-nav-in: nav-in 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+
+  @keyframes nav-in {
+    from { opacity: 0; transform: translateY(-16px); }
   }
+
+  --animate-rise: rise 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-settle: settle 1800ms cubic-bezier(0.23, 1, 0.32, 1) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+  @keyframes settle {
+    from { transform: scale(1.06); }
+  }
+
+}
+
+
+
+/* Fonts: "inline" because the values come from next/font at runtime */
+@theme inline {
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+
+/* One clear focus ring everywhere, for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--color-dragon);
+  outline-offset: 3px;
 }

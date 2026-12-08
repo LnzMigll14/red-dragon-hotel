@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Dragon Hotel — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+:root{--eo:cubic-bezier(.23,1,.32,1)}
+.btn{transition:transform 160ms var(--eo),background-color 200ms ease,color 200ms ease}
+.btn:active{transform:scale(.97)}
+.card{transition:transform 240ms var(--eo),box-shadow 240ms var(--eo)}
+.ph{overflow:hidden}.ph img{transition:transform 600ms var(--eo)}
+.ul{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size 240ms var(--eo)}
+@media (hover:hover) and (pointer:fine){.card:hover{transform:translateY(-2px);box-shadow:0 16px 40px -20px rgba(23,18,15,.45)}.card:hover .ph img{transform:scale(1.03)}.ul:hover{background-size:100% 1px}.btn-red:hover{background-color:#7A0D13}.btn-line:hover{background-color:#17120F;color:#FBF8F1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes settle{from{transform:scale(1.06)}}
+.enter{animation:rise 700ms var(--eo) both}.settle{animation:settle 1800ms var(--eo) both}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #B3131C;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.enter,.settle{animation:none}.card,.ph img,.btn{transition:none}}
+</style>
+<script src="dc-lite.js" defer></script>
+</head>
+<body>
+<template id="dc">
+<div style="background: #FBF8F1; color: #17120F; font-family: Inter, system-ui, sans-serif; min-width: 0">
+
+  <header style="background: #FBF8F1; border-bottom: 1px solid #E6DED0">
+    <div style="max-width: 1296px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <a href="Home.html" aria-label="Red Dragon Hotel, home" style="display: flex; align-items: center; gap: 12px">
+        <span style="width: 44px; height: 44px; overflow: hidden; position: relative; display: block"><img src="img/logo.png" alt="" style="position: absolute; width: 73px; height: 73px; left: -15px; top: -4px; mix-blend-mode: multiply"></span>
+        <span style="display: flex; flex-direction: column; gap: 3px">
+          <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 21px; letter-spacing: 0.14em; line-height: 1">RED DRAGON</span>
+          <span style="font-size: 9px; font-weight: 600; letter-spacing: 0.5em; color: #B3131C">HOTEL</span>
+        </span>
+      </a>
+      <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 15px; font-weight: 500">
+        <a class="ul" href="Rooms.html" style="padding: 12px 0">Rooms &amp; suites</a>
+        <a class="ul" href="#house" style="padding: 12px 0">The hotel</a>
+        <a class="ul" href="#visit" style="padding: 12px 0">Location</a>
+        <a class="ul" href="Account.html" style="padding: 12px 0">My bookings</a>
+      </nav>
+      <div style="display: flex; gap: 10px">
+        <a class="btn btn-line" href="Account.html" style="font-size: 15px; font-weight: 500; padding: 12px 18px; border: 1px solid #17120F; border-radius: 2px">Sign in</a>
+        <a class="btn btn-red" href="Rooms.html" style="font-size: 15px; font-weight: 600; padding: 12px 22px; background: #B3131C; color: #FFFFFF; border-radius: 2px">Book a room</a>
+      </div>
+    </div>
+  </header>
+
+  <section aria-labelledby="hero-h" style="position: relative; height: 820px; overflow: hidden; background: #17120F">
+    <img class="settle" src="img/4ed70ffbfd2b6965de6d05b055ba971e.webp" alt="The hotel's grand lobby: a long marble hall under crystal chandeliers, lined with palms and gilded columns" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">
+    <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(23,18,15,0.88) 0%, rgba(23,18,15,0.35) 45%, rgba(23,18,15,0.1) 100%)"></div>
+    <div style="position: relative; height: 100%; max-width: 1296px; margin: 0 auto; padding: 0 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 28px; color: #FBF8F1">
+      <p class="enter" style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #E9C9A0; animation-delay: 120ms">Red Dragon Hotel · [District], [City]</p>
+      <h1 id="hero-h" class="enter" style="margin: 0; max-width: 820px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 80px; line-height: 0.98; letter-spacing: -0.01em; animation-delay: 200ms">Rooms and suites with a sense of occasion</h1>
+      <p class="enter" style="margin: 0; max-width: 560px; font-size: 18px; line-height: 1.6; color: #EDE5D8; animation-delay: 300ms">From ₱2,500 a night. Free cancellation until the day before you arrive.</p>
+
+      <form class="enter" aria-label="Search available rooms" style="margin-top: 8px; background: #FBF8F1; color: #17120F; border-radius: 4px; padding: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; box-shadow: 0 24px 60px -24px rgba(0,0,0,.6); animation-delay: 420ms">
+        <label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; padding: 10px 16px; border-right: 1px solid #E6DED0">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #6B625A">Check-in</span>
+          <input type="date" value="{{checkIn}}" onChange="{{onIn}}" style="border: 0; background: transparent; font: 500 17px Inter, sans-serif; color: #17120F; padding: 2px 0; min-height: 28px">
+        </label>
+        <label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; padding: 10px 16px; border-right: 1px solid #E6DED0">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #6B625A">Check-out</span>
+          <input type="date" value="{{checkOut}}" onChange="{{onOut}}" style="border: 0; background: transparent; font: 500 17px Inter, sans-serif; color: #17120F; padding: 2px 0; min-height: 28px">
+        </label>
+        <div role="group" aria-label="Guests" style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 4px; padding: 10px 16px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #6B625A">Guests</span>
+          <div style="display: flex; align-items: center; gap: 14px">
+            <button type="button" class="btn" onClick="{{dec}}" aria-label="Fewer guests" style="width: 32px; height: 32px; border: 1px solid #CFC5B5; border-radius: 50%; background: transparent; font-size: 18px; line-height: 1; cursor: pointer; color: #17120F">−</button>
+            <span aria-live="polite" style="font-size: 17px; font-weight: 500; min-width: 64px; text-align: center">{{guestsLabel}}</span>
+            <button type="button" class="btn" onClick="{{inc}}" aria-label="More guests" style="width: 32px; height: 32px; border: 1px solid #CFC5B5; border-radius: 50%; background: transparent; font-size: 18px; line-height: 1; cursor: pointer; color: #17120F">+</button>
+          </div>
+        </div>
+        <a class="btn btn-red" href="Rooms.html" style="flex: 0 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 12px 36px; background: #B3131C; color: #FFFFFF; border-radius: 2px; min-height: 56px">
+          <span style="font-size: 16px; font-weight: 600">Search rooms</span>
+          <span style="font-size: 12px; color: #F6D9D3">{{nightsLabel}}</span>
+        </a>
+      </form>
+    </div>
+  </section>
+
+  <section aria-labelledby="rooms-h" style="max-width: 1296px; margin: 0 auto; padding: 112px 32px 120px; display: flex; flex-direction: column; gap: 48px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 14px; max-width: 640px">
+        <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #B3131C">Rooms &amp; suites</p>
+        <h2 id="rooms-h" style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 56px; line-height: 1.02">Four rooms, one standard of care</h2>
+      </div>
+      <a class="ul" href="Rooms.html" style="font-size: 15px; font-weight: 600; padding: 12px 0">Compare all rooms →</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px">
+      <template data-sc="for" list="{{rooms}}" as="room" hint-placeholder-count="4">
+        <a class="card" href="Booking.html" style="display: flex; flex-direction: column; background: #FFFFFF; border-radius: 4px; overflow: hidden; border: 1px solid #ECE4D6">
+          <div class="ph" style="aspect-ratio: 4 / 3.4; background: #E6DED0"><img src="{{room.img}}" alt="{{room.alt}}" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+          <div style="padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+              <h3 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 28px; line-height: 1.1">{{room.name}}</h3>
+              <span style="font-size: 13px; color: #6B625A; white-space: nowrap">{{room.cap}}</span>
+            </div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #3D3530">{{room.line}}</p>
+            <p style="margin: 6px 0 0; font-size: 15px"><strong style="font-weight: 600">{{room.price}}</strong> <span style="color: #6B625A">/ night</span></p>
+          </div>
+        </a>
+      </template>
+    </div>
+  </section>
+
+  <section id="house" aria-labelledby="house-h" style="background: #F3EDE2">
+    <div style="max-width: 1296px; margin: 0 auto; padding: 120px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 56px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 22px; max-width: 480px">
+        <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #B3131C">The hotel</p>
+        <h2 id="house-h" style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 56px; line-height: 1.02">A lounge for slow afternoons, a bath for long evenings</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.65; color: #3D3530">Tea in the lobby lounge, breakfast by the window, and suites with deep marble tubs. Everything is close by, and nothing is rushed.</p>
+        <ul style="margin: 8px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; font-size: 15px">
+          <li style="border-top: 1px solid #D9CFBF; padding-top: 12px">Breakfast included</li>
+          <li style="border-top: 1px solid #D9CFBF; padding-top: 12px">Check-in from 2:00 PM</li>
+          <li style="border-top: 1px solid #D9CFBF; padding-top: 12px">Lobby lounge &amp; bar</li>
+          <li style="border-top: 1px solid #D9CFBF; padding-top: 12px">Pay online or at the desk</li>
+        </ul>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 280px 280px; gap: 16px">
+        <div class="ph" style="grid-row: span 2; border-radius: 4px"><img src="img/a742d779628df1edc27e95915b0a9fb3.webp" alt="Lobby lounge with deep armchairs around low tables, a fireplace and lit display cabinets" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+        <div class="ph" style="border-radius: 4px"><img src="img/81d260ac767f30e2fd0cfa943a289a7f.webp" alt="Marble bathroom with a freestanding tub under warm wall lamps" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+        <div class="ph" style="border-radius: 4px"><img src="img/9c5b59d43a333cff39db98af3a46841d.webp" alt="Breakfast of fruit, granola and fresh milk by a bright window" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit" aria-labelledby="visit-h" style="max-width: 1296px; margin: 0 auto; padding: 128px 32px; display: flex; flex-direction: column; gap: 36px">
+    <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: #B3131C">Find us</p>
+    <h2 id="visit-h" style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 104px; line-height: 0.95; letter-spacing: -0.015em">[Street name],<br><span style="color: #B3131C">[District]</span></h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 48px; font-size: 16px; line-height: 1.6; color: #3D3530; border-top: 1px solid #D9CFBF; padding-top: 28px">
+      <p style="margin: 0; max-width: 300px"><strong style="color: #17120F; font-weight: 600">Arrivals</strong><br>Check-in from 2:00 PM, check-out by 12:00 noon.</p>
+      <p style="margin: 0; max-width: 300px"><strong style="color: #17120F; font-weight: 600">Front desk</strong><br>Open day and night. Write to stay@reddragon.example.</p>
+      <a class="btn btn-line" href="#visit" style="align-self: center; font-size: 15px; font-weight: 600; padding: 14px 24px; border: 1px solid #17120F; border-radius: 2px; color: #17120F">Get directions</a>
+    </div>
+  </section>
+
+  <footer style="border-top: 1px solid #E6DED0">
+    <div style="max-width: 1296px; margin: 0 auto; padding: 40px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 13px; color: #6B625A">
+      <span>© 2026 Red Dragon Hotel</span>
+      <span style="max-width: 820px">Stand-in photographs via Wikimedia Commons: slgckgc (CC BY 2.0), Pi3.124 (CC BY-SA 4.0), Matt @ PEK (CC BY-SA 2.0), Michael Gray (CC BY-SA 2.0), Xandrium, Paikan06, Nik Lanús, Carissa Gan (CC0).</span>
+    </div>
+  </footer>
+</div>
+</template>
+<div id="dc-root"></div>
+<a href="index.html" style="position:fixed;left:16px;bottom:16px;z-index:999;padding:10px 14px;border-radius:999px;background:#17120F;color:#FBF8F1;font:500 13px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px -12px rgba(23,18,15,.5)">← All screens</a>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3260}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { guests: 2, checkIn: '2026-12-18', checkOut: '2026-12-21' }; }
+  renderVals() {
+    const s = this.state;
+    const n = Math.round((Date.parse(s.checkOut) - Date.parse(s.checkIn)) / 86400000);
+    return {
+      checkIn: s.checkIn, checkOut: s.checkOut,
+      onIn: (e) => this.setState({ checkIn: e.target.value }),
+      onOut: (e) => this.setState({ checkOut: e.target.value }),
+      inc: () => this.setState({ guests: Math.min(5, s.guests + 1) }),
+      dec: () => this.setState({ guests: Math.max(1, s.guests - 1) }),
+      guestsLabel: s.guests + (s.guests === 1 ? ' guest' : ' guests'),
+      nightsLabel: n > 0 ? n + (n === 1 ? ' night' : ' nights') : 'Pick your dates',
+      rooms: [
+        { name: 'Standard', cap: 'Up to 2', price: '₱2,500', line: 'Queen bed, fine linen and a quiet desk by the window.', img: 'img/d1670b48c3bf6d3618211a3fb50cb66e.webp', alt: 'Striped linen pillow on a white bed in window light' },
+        { name: 'Deluxe', cap: 'Up to 3', price: '₱4,000', line: 'King bed, a reading chair and room to spread out.', img: 'img/8c00815923028635a37eadfe0fa17483.webp', alt: 'Deluxe room with a king bed between two lamps' },
+        { name: 'Family', cap: 'Up to 5', price: '₱6,000', line: 'A bedroom plus a living and dining room for everyone.', img: 'img/b8f8db00fea30536fd8807255efae592.webp', alt: 'Family room with a dining table, armchair and separate bedroom' },
+        { name: 'Dragon Suite', cap: 'Up to 4', price: '₱12,000', line: 'Our finest: a private plunge pool above the sea.', img: 'img/5972cb88da7ebfcba7e77c30623bb182.webp', alt: 'Suite terrace with a private plunge pool overlooking palms and the sea' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

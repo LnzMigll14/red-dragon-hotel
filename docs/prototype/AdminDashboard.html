@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Dragon Hotel admin — Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+:root{--eo:cubic-bezier(.23,1,.32,1)}
+.btn{transition:transform 140ms var(--eo),background-color 160ms ease,color 160ms ease,border-color 160ms ease}
+.btn:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.nav:hover{background:#E9E1D3}.btn-red:hover{background-color:#7A0D13}.btn-line:hover{border-color:#17120F}.row:hover{background:#FBF8F1}}
+@keyframes toast{from{opacity:0;transform:translateY(100%)}}
+@keyframes fill{from{transform:scaleX(0)}}
+.toast{animation:toast 400ms ease both}.bar{transform-origin:left;animation:fill 900ms var(--eo) 150ms both}
+button:focus-visible,a:focus-visible{outline:2px solid #B3131C;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.toast,.bar{animation:none}.btn{transition:none}}
+</style>
+<script src="dc-lite.js" defer></script>
+</head>
+<body>
+<template id="dc">
+<div style="background: #FFFFFF; color: #17120F; font-family: Inter, system-ui, sans-serif; min-height: 100vh; display: flex; flex-wrap: wrap; position: relative">
+
+  <aside style="flex: 1 1 232px; max-width: 248px; background: #F3EDE2; border-right: 1px solid #E6DED0; padding: 20px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <a href="AdminDashboard.html" aria-label="Red Dragon admin home" style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+      <span style="width: 36px; height: 36px; overflow: hidden; position: relative; display: block"><img src="img/logo.png" alt="" style="position: absolute; width: 60px; height: 60px; left: -13px; top: -4px; mix-blend-mode: multiply"></span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 17px; letter-spacing: 0.14em; line-height: 1">RED DRAGON</span><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: #6B625A">FRONT DESK</span></span>
+    </a>
+    <nav aria-label="Admin" style="display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-weight: 500">
+      <a class="nav" href="AdminDashboard.html" aria-current="page" style="padding: 11px 12px; border-radius: 4px; background: #17120F; color: #FBF8F1">Today</a>
+      <a class="nav" href="AdminBookings.html" style="padding: 11px 12px; border-radius: 4px">Bookings</a>
+      <a class="nav" href="AdminRooms.html" style="padding: 11px 12px; border-radius: 4px">Rooms</a>
+      <a class="nav" href="Home.html" style="padding: 11px 12px; border-radius: 4px; color: #6B625A">View guest site ↗</a>
+    </nav>
+  </aside>
+
+  <main style="flex: 999 1 720px; min-width: 0; padding: 32px 40px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <p style="margin: 0; font-size: 13px; font-weight: 500; color: #6B625A">Tuesday, 8 December 2026</p>
+        <h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 40px; line-height: 1.05">Today at the hotel</h1>
+      </div>
+      <a class="btn btn-line" href="AdminBookings.html" style="font-size: 14px; font-weight: 600; padding: 11px 16px; border: 1px solid #CFC5B5; border-radius: 4px">All bookings</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+      <div style="border: 1px solid #ECE4D6; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 500; color: #6B625A">Occupancy tonight</span>
+        <span style="font-size: 32px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums">{{occPct}}</span>
+        <span style="height: 6px; border-radius: 3px; background: #F0EADF; overflow: hidden; display: block"><span class="bar" style="display: block; height: 100%; width: {{occPct}}; background: #B3131C"></span></span>
+        <span style="font-size: 13px; color: #6B625A">{{occLine}}</span>
+      </div>
+      <div style="border: 1px solid #ECE4D6; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 500; color: #6B625A">Arrivals left</span>
+        <span style="font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums">{{arrLeft}}</span>
+        <span style="font-size: 13px; color: #6B625A">of 4 expected today</span>
+      </div>
+      <div style="border: 1px solid #ECE4D6; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 500; color: #6B625A">Departures left</span>
+        <span style="font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums">{{depLeft}}</span>
+        <span style="font-size: 13px; color: #6B625A">of 3 due by noon</span>
+      </div>
+      <div style="border: 1px solid #ECE4D6; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 500; color: #6B625A">Revenue, December</span>
+        <span style="font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums">{{revenue}}</span>
+        <span style="font-size: 13px; color: #6B625A">Paid bookings only</span>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px">
+      <template data-sc="for" list="{{panels}}" as="p" hint-placeholder-count="2">
+        <section aria-label="{{p.title}}" style="border: 1px solid #ECE4D6; border-radius: 6px; overflow: hidden">
+          <h2 style="margin: 0; padding: 16px 20px; font-size: 15px; font-weight: 600; border-bottom: 1px solid #ECE4D6; display: flex; justify-content: space-between">{{p.title}}<span style="font-weight: 500; color: #6B625A">{{p.sub}}</span></h2>
+          <template data-sc="for" list="{{p.rows}}" as="r" hint-placeholder-count="3">
+            <div class="row" style="display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid #F3EEE5; min-height: 52px">
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{r.guest}}</span><span style="font-size: 13px; color: #6B625A">{{r.meta}}</span></span>
+              <span style="font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 999px; background: {{r.payBg}}; color: {{r.payFg}}">{{r.payLabel}}</span>
+              <template data-sc="if" value="{{r.hasAction}}" hint-placeholder-val="{{ true }}">
+                <button type="button" class="btn {{r.cls}}" onClick="{{r.act}}" style="font: 600 13px Inter, sans-serif; padding: 10px 14px; border-radius: 4px; cursor: pointer; min-width: 104px; min-height: 40px; background: {{r.bBg}}; color: {{r.bFg}}; border: 1px solid {{r.bBd}}">{{r.actLabel}}</button>
+              </template>
+              <template data-sc="if" value="{{r.isDone}}" hint-placeholder-val="{{ false }}">
+                <span style="min-width: 104px; text-align: center; font-size: 13px; font-weight: 600; color: #2F5A3D">✓ {{r.doneLabel}}</span>
+              </template>
+            </div>
+          </template>
+        </section>
+      </template>
+    </div>
+
+    <section aria-labelledby="board-h" style="border: 1px solid #ECE4D6; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
+        <h2 id="board-h" style="margin: 0; font-size: 15px; font-weight: 600">Room board, tonight</h2>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #3D3530">
+          <li style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #17120F"></span>In house</li>
+          <li style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; border: 2px solid #B3131C; box-sizing: border-box"></span>Arriving</li>
+          <li style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; border: 1px solid #CFC5B5; box-sizing: border-box"></span>Free</li>
+          <li style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: repeating-linear-gradient(45deg,#D9CFBF 0 3px,#F3EDE2 3px 6px)"></span>Maintenance</li>
+        </ul>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+        <template data-sc="for" list="{{board}}" as="b" hint-placeholder-count="12">
+          <div style="border-radius: 4px; padding: 12px; min-height: 64px; display: flex; flex-direction: column; gap: 4px; background: {{b.bg}}; color: {{b.fg}}; border: {{b.bd}}">
+            <span style="font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums">{{b.no}}</span>
+            <span style="font-size: 12px; opacity: 0.85">{{b.label}}</span>
+          </div>
+        </template>
+      </div>
+    </section>
+  </main>
+
+  <template data-sc="if" value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast" style="position: fixed; right: 32px; bottom: 32px; width: 340px; box-sizing: border-box; background: #17120F; color: #FBF8F1; border-radius: 6px; padding: 14px 18px; font-size: 14px; line-height: 1.5; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5)">{{toast}}</div>
+  </template>
+</div>
+</template>
+<div id="dc-root"></div>
+<a href="index.html" style="position:fixed;left:16px;bottom:16px;z-index:999;padding:10px 14px;border-radius:999px;background:#17120F;color:#FBF8F1;font:500 13px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px -12px rgba(23,18,15,.5)">← All screens</a>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { toast: '', rows: {
+      a1: { kind: 'arr', guest: 'Ana Villanueva', meta: 'Dragon Suite · 3 nights · RD-8F3K2C', paid: true, done: false },
+      a2: { kind: 'arr', guest: 'Kenji Mori', meta: 'Deluxe · 2 nights · RD-4LP02B', paid: false, done: false },
+      a3: { kind: 'arr', guest: 'Grace Lim', meta: 'Family · 4 nights · RD-9WQ5ZD', paid: true, done: false },
+      a4: { kind: 'arr', guest: 'Paolo Reyes', meta: 'Standard · 1 night · RD-1XK7NE', paid: false, done: true },
+      d1: { kind: 'dep', guest: 'Hannah Cruz', meta: 'Deluxe 203 · RD-6HD3RA', paid: false, done: false },
+      d2: { kind: 'dep', guest: 'Liam Santos', meta: 'Standard 102 · RD-3BN8TF', paid: true, done: false },
+      d3: { kind: 'dep', guest: 'Sofia Tan', meta: 'Family 302 · RD-7CE4WG', paid: true, done: true }
+    } };
+  }
+  say(t) { this.setState({ toast: t }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  set(id, patch, msg) { this.setState({ rows: { ...this.state.rows, [id]: { ...this.state.rows[id], ...patch } } }); this.say(msg); }
+  renderVals() {
+    const R = this.state.rows;
+    const ids = Object.keys(R);
+    const row = (id) => {
+      const r = R[id];
+      const needsPay = r.kind === 'dep' && !r.paid;
+      const label = r.kind === 'arr' ? 'Check in' : (needsPay ? 'Mark paid' : 'Check out');
+      return {
+        guest: r.guest, meta: r.meta,
+        payLabel: r.paid ? 'Paid' : 'Unpaid', payBg: r.paid ? '#E4EFE7' : '#F8E3E1', payFg: r.paid ? '#2F5A3D' : '#8E1018',
+        hasAction: !r.done, isDone: r.done, doneLabel: r.kind === 'arr' ? 'Checked in' : 'Checked out',
+        actLabel: label,
+        cls: needsPay ? 'btn-line' : 'btn-red',
+        bBg: needsPay ? '#FFFFFF' : '#B3131C', bFg: needsPay ? '#17120F' : '#FFFFFF', bBd: needsPay ? '#CFC5B5' : '#B3131C',
+        act: () => needsPay ? this.set(id, { paid: true }, r.guest + ' marked as paid. You can check them out now.')
+          : this.set(id, { done: true }, r.guest + (r.kind === 'arr' ? ' checked in. Welcome email sent.' : ' checked out. Room set to free.'))
+      };
+    };
+    const arr = ids.filter((i) => R[i].kind === 'arr');
+    const dep = ids.filter((i) => R[i].kind === 'dep');
+    const arrLeft = arr.filter((i) => !R[i].done).length;
+    const depLeft = dep.filter((i) => !R[i].done).length;
+    const inHouse = 6 + arr.filter((i) => R[i].done).length - dep.filter((i) => R[i].done).length + 1;
+    const pct = Math.round((inHouse / 11) * 100) + '%';
+    const extra = dep.filter((i) => R[i].paid).length * 6000;
+    const states = ['in', 'in', 'arr', 'free', 'in', 'in', 'arr', 'mnt', 'in', 'arr', 'free', 'in'];
+    const nos = ['101', '102', '103', '201', '202', '203', '301', '302', '303', '401', '402', '403'];
+    const look = { in: ['#17120F', '#FBF8F1', '1px solid #17120F', 'In house'], arr: ['#FFFFFF', '#8E1018', '2px solid #B3131C', 'Arriving'], free: ['#FFFFFF', '#3D3530', '1px solid #CFC5B5', 'Free'], mnt: ['repeating-linear-gradient(45deg,#E6DED0 0 6px,#F3EDE2 6px 12px)', '#3D3530', '1px solid #D9CFBF', 'Maintenance'] };
+    return {
+      occPct: pct, occLine: inHouse + ' of 11 rooms in use · 1 in maintenance',
+      arrLeft: String(arrLeft), depLeft: String(depLeft),
+      revenue: '₱' + (486000 + extra - 12000).toLocaleString('en-PH'),
+      panels: [
+        { title: 'Arrivals', sub: arrLeft + ' to go', rows: arr.map(row) },
+        { title: 'Departures', sub: depLeft + ' to go', rows: dep.map(row) }
+      ],
+      board: nos.map((no, i) => { const l = look[states[i]]; return { no, bg: l[0], fg: l[1], bd: l[2], label: l[3] }; }),
+      hasToast: !!this.state.toast, toast: this.state.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

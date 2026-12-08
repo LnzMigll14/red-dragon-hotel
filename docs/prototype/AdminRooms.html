@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Dragon Hotel admin — Rooms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+:root{--eo:cubic-bezier(.23,1,.32,1)}
+.btn{transition:transform 140ms var(--eo),background-color 160ms ease,color 160ms ease,border-color 160ms ease}
+.btn:active{transform:scale(.97)}
+.knob{transition:transform 200ms var(--eo)}
+@media (hover:hover) and (pointer:fine){.nav:hover{background:#E9E1D3}.btn-line:hover{border-color:#17120F}.type:hover{border-color:#17120F}.drop:hover{border-color:#B3131C;color:#B3131C}}
+@keyframes toast{from{opacity:0;transform:translateY(100%)}}
+.toast{animation:toast 400ms ease both}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #B3131C;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}.btn,.knob{transition:none}}
+</style>
+<script src="dc-lite.js" defer></script>
+</head>
+<body>
+<template id="dc">
+<div style="background: #FFFFFF; color: #17120F; font-family: Inter, system-ui, sans-serif; min-height: 100vh; display: flex; flex-wrap: wrap; position: relative">
+
+  <aside style="flex: 1 1 232px; max-width: 248px; background: #F3EDE2; border-right: 1px solid #E6DED0; padding: 20px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <a href="AdminDashboard.html" aria-label="Red Dragon admin home" style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+      <span style="width: 36px; height: 36px; overflow: hidden; position: relative; display: block"><img src="img/logo.png" alt="" style="position: absolute; width: 60px; height: 60px; left: -13px; top: -4px; mix-blend-mode: multiply"></span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 17px; letter-spacing: 0.14em; line-height: 1">RED DRAGON</span><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: #6B625A">FRONT DESK</span></span>
+    </a>
+    <nav aria-label="Admin" style="display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-weight: 500">
+      <a class="nav" href="AdminDashboard.html" style="padding: 11px 12px; border-radius: 4px">Today</a>
+      <a class="nav" href="AdminBookings.html" style="padding: 11px 12px; border-radius: 4px">Bookings</a>
+      <a class="nav" href="AdminRooms.html" aria-current="page" style="padding: 11px 12px; border-radius: 4px; background: #17120F; color: #FBF8F1">Rooms</a>
+      <a class="nav" href="Home.html" style="padding: 11px 12px; border-radius: 4px; color: #6B625A">View guest site ↗</a>
+    </nav>
+  </aside>
+
+  <main style="flex: 999 1 720px; min-width: 0; padding: 32px 40px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 40px; line-height: 1.05">Rooms</h1>
+      <button type="button" class="btn btn-line" style="font: 600 14px Inter, sans-serif; padding: 11px 16px; border: 1px solid #CFC5B5; border-radius: 4px; background: #FFFFFF; color: #17120F; cursor: pointer">New room type</button>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section aria-label="Room types" style="flex: 1 1 340px; max-width: 400px; display: flex; flex-direction: column; gap: 10px">
+        <template data-sc="for" list="{{types}}" as="t" hint-placeholder-count="4">
+          <div class="type" style="display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 6px; border: {{t.bd}}; background: #FFFFFF">
+            <button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; background: transparent; border: 0; padding: 0; cursor: pointer; text-align: left; color: #17120F">
+              <img src="{{t.img}}" alt="" style="width: 64px; height: 64px; border-radius: 4px; object-fit: cover; opacity: {{t.fade}}">
+              <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font: 600 15px Inter, sans-serif">{{t.name}}</span><span style="font-size: 13px; color: #6B625A">{{t.meta}}</span></span>
+            </button>
+            <button type="button" role="switch" aria-checked="{{t.active}}" aria-label="{{t.switchLabel}}" onClick="{{t.toggle}}" style="flex-shrink: 0; width: 44px; height: 26px; border-radius: 13px; border: 0; padding: 3px; cursor: pointer; background: {{t.trackBg}}">
+              <span class="knob" style="display: block; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,.25); transform: translateX({{t.knobX}})"></span>
+            </button>
+          </div>
+        </template>
+        <p style="margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: #6B625A">Switched-off types disappear from the guest site. Existing bookings are kept.</p>
+      </section>
+
+      <section aria-labelledby="sel-h" style="flex: 999 1 480px; min-width: 0; border: 1px solid #ECE4D6; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px">
+          <h2 id="sel-h" style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 30px">{{sel.name}}</h2>
+          <span style="font-size: 14px; color: #3D3530">{{sel.meta}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #6B625A">Photos</h3>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+            <template data-sc="for" list="{{sel.photos}}" as="ph" hint-placeholder-count="2">
+              <img src="{{ph}}" alt="" style="width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; display: block">
+            </template>
+            <button type="button" class="btn drop" onClick="{{addPhoto}}" style="aspect-ratio: 1; border: 1.5px dashed #CFC5B5; border-radius: 4px; background: #FBF8F1; color: #3D3530; font: 500 13px/1.4 Inter, sans-serif; cursor: pointer; padding: 8px">Add photos<br><span style="color: #6B625A; font-size: 12px">JPG, PNG or WebP, up to 5 MB</span></button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #6B625A">Rooms of this type</h3>
+          <template data-sc="for" list="{{sel.units}}" as="u" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid #F0EADF; border-radius: 4px; min-height: 48px; box-sizing: border-box">
+              <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">Room {{u.no}}</span>
+              <span style="display: flex; align-items: center; gap: 12px">
+                <span style="font-size: 13px; font-weight: 500; color: {{u.fg}}">{{u.label}}</span>
+                <button type="button" class="btn btn-line" onClick="{{u.flip}}" style="font: 600 13px Inter, sans-serif; padding: 9px 12px; min-height: 40px; border: 1px solid #CFC5B5; border-radius: 4px; background: #FFFFFF; color: #17120F; cursor: pointer">{{u.action}}</button>
+              </span>
+            </div>
+          </template>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <template data-sc="if" value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" class="toast" style="position: fixed; right: 32px; bottom: 32px; width: 340px; box-sizing: border-box; background: #17120F; color: #FBF8F1; border-radius: 6px; padding: 14px 18px; font-size: 14px; line-height: 1.5; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5)">{{toast}}</div>
+  </template>
+</div>
+</template>
+<div id="dc-root"></div>
+<a href="index.html" style="position:fixed;left:16px;bottom:16px;z-index:999;padding:10px 14px;border-radius:999px;background:#17120F;color:#FBF8F1;font:500 13px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px -12px rgba(23,18,15,.5)">← All screens</a>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":780}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sel: 'suite', toast: '', off: {}, mnt: { '302': true }, extra: {}, types: [
+      { k: 'std', name: 'Standard', price: 2500, cap: 2, units: ['101', '102', '103'], photos: ['img/d1670b48c3bf6d3618211a3fb50cb66e.webp', 'img/191e448954f211609f65007930a9a887.webp'] },
+      { k: 'dlx', name: 'Deluxe', price: 4000, cap: 3, units: ['201', '202', '203'], photos: ['img/8c00815923028635a37eadfe0fa17483.webp'] },
+      { k: 'fam', name: 'Family', price: 6000, cap: 5, units: ['301', '302', '303'], photos: ['img/b8f8db00fea30536fd8807255efae592.webp', 'img/9c5b59d43a333cff39db98af3a46841d.webp'] },
+      { k: 'suite', name: 'Dragon Suite', price: 12000, cap: 4, units: ['401', '402', '403'], photos: ['img/5972cb88da7ebfcba7e77c30623bb182.webp', 'img/81d260ac767f30e2fd0cfa943a289a7f.webp', 'img/a742d779628df1edc27e95915b0a9fb3.webp'] }
+    ] };
+  }
+  say(t) { this.setState({ toast: t }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  renderVals() {
+    const s = this.state;
+    const peso = (v) => '₱' + v.toLocaleString('en-PH');
+    const cur = s.types.find((t) => t.k === s.sel);
+    const photos = cur.photos.concat(s.extra[cur.k] ? ['img/4ed70ffbfd2b6965de6d05b055ba971e.webp'] : []);
+    return {
+      types: s.types.map((t) => {
+        const active = !s.off[t.k];
+        return { ...t, on: t.k === s.sel, bd: t.k === s.sel ? '2px solid #17120F' : '2px solid #ECE4D6', img: t.photos[0], fade: active ? '1' : '0.4',
+          meta: peso(t.price) + ' / night · up to ' + t.cap + (active ? '' : ' · hidden'),
+          active, trackBg: active ? '#2F7A4A' : '#CFC5B5', knobX: active ? '18px' : '0px', switchLabel: 'Show ' + t.name + ' on the guest site',
+          pick: () => this.setState({ sel: t.k }),
+          toggle: () => { this.setState({ off: { ...s.off, [t.k]: active } }); this.say(t.name + (active ? ' hidden from the guest site.' : ' is bookable again.')); } };
+      }),
+      sel: { name: cur.name, meta: peso(cur.price) + ' / night · up to ' + cur.cap + ' guests', photos,
+        units: cur.units.map((no) => { const m = !!s.mnt[no]; return { no, label: m ? 'Maintenance' : 'Available', fg: m ? '#8E1018' : '#2F5A3D', action: m ? 'Mark available' : 'Set maintenance',
+          flip: () => { this.setState({ mnt: { ...s.mnt, [no]: !m } }); this.say('Room ' + no + (m ? ' is available again.' : ' set to maintenance. New bookings will skip it.')); } }; }) },
+      addPhoto: () => { this.setState({ extra: { ...s.extra, [cur.k]: true } }); this.say('Photo uploaded to ' + cur.name + '.'); },
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
