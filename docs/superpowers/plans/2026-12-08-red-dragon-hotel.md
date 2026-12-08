@@ -52,7 +52,7 @@ Run: `git init`, then `npx create-next-app@latest . --ts --tailwind --app --src-
 begin;
 select plan(5);
 select has_table('public','bookings','bookings exists');
-select col_is_unique('public','room_types','slug');
+select col_is_unique('public','room_types','slug','room type slugs are unique');
 -- fixture: one type, one room, one user
 insert into auth.users(id,email) values ('00000000-0000-0000-0000-000000000001','g@test.dev');
 insert into room_types(id,name,slug,price_per_night_cents,capacity) values ('10000000-0000-0000-0000-000000000001','Std','std',250000,2);
