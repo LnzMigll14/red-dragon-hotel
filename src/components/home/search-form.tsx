@@ -36,7 +36,7 @@ export function SearchForm() {
         e.preventDefault();
         setPickerOpen(true);
       }}
-      className="mt-2 grid divide-y divide-line rounded bg-ivory p-2 text-ink shadow-[0_24px_60px_-24px_rgb(0_0_0/0.6)] md:grid-cols-[minmax(0,1fr)_auto_auto] md:divide-x md:divide-y-0"
+      className="mt-2 grid divide-y divide-line rounded bg-ivory p-2 text-ink shadow-[0_24px_60px_-24px_rgb(0_0_0/0.6)] lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:divide-x lg:divide-y-0"
     >
       <DateRangePicker checkIn={checkIn} checkOut={checkOut} open={pickerOpen} onOpenChange={setPickerOpen}
         onChange={(inDate, outDate) => { setCheckIn(inDate); setCheckOut(outDate); }} />
@@ -56,7 +56,7 @@ export function SearchForm() {
       </div>
 
       <button type="submit"
-        className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-sm border-transparent! bg-dragon px-10 py-3 text-white transition-[transform,background-color] duration-150 ease-out-strong hover:bg-ember active:scale-[0.97] max-md:mt-2 md:ml-2">
+        className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-sm border-transparent! bg-dragon px-10 py-3 text-white transition-[transform,background-color] duration-150 ease-out-strong hover:bg-ember active:scale-[0.97] max-lg:mt-2 lg:ml-2">
         <span className="text-base font-semibold">Search rooms</span>
         <span className="text-xs text-[#F6D9D3]">
           {nights > 0 ? `${nights} ${nights === 1 ? "night" : "nights"}` : "Pick your dates"}

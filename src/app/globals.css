@@ -19,7 +19,8 @@
     from { opacity: 0; transform: translateY(-16px); }
   }
 
-  --animate-rise: rise 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  /* backwards, not both: a held transform would trap position:fixed children (the date picker sheet) */
+  --animate-rise: rise 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
   --animate-settle: settle 1800ms cubic-bezier(0.23, 1, 0.32, 1) both;
 
   @keyframes rise {
@@ -29,6 +30,12 @@
     from { transform: scale(1.06); }
   }
 
+}
+
+/* Text highlight: dragon red with white text, site-wide */
+::selection {
+  background-color: var(--color-dragon);
+  color: #fff;
 }
 
 
@@ -48,4 +55,8 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-dragon);
   outline-offset: 3px;
+}
+/* Nav anchor links glide instead of jumping, unless the visitor asked for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }

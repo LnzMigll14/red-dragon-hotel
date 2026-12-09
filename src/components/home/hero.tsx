@@ -3,21 +3,23 @@ import { SearchForm } from "./search-form";
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-heading" className="relative isolate flex min-h-svh items-end overflow-hidden bg-ink">
+    <section aria-labelledby="hero-heading" className="group/hero relative isolate z-10 flex min-h-svh items-end overflow-hidden bg-ink">
       <Image
-        src="/images/hero-lobby.webp"
-        alt="The hotel's grand lobby: a long marble hall under crystal chandeliers, lined with palms and gilded columns"
+        src="/images/hero-lobby-dusk.webp"
+        alt="The hotel's grand lobby at dusk: a long marble hall of dark columns with gilded tops under crystal chandeliers, with red velvet armchairs and palms"
         fill
         sizes="100vw"
         preload
         fetchPriority="high"
-        className="-z-10 object-cover object-[50%_40%] motion-safe:animate-settle"
+        className="-z-10 object-cover object-[72%_40%] md:object-[50%_40%] motion-safe:animate-settle"
       />
       {/* Two scrims keep the white text readable: one darkens the bottom, the other the left where the text sits */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink/95 via-ink/60 via-50% to-ink/30" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-ink/60 via-ink/20 via-60% to-transparent" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink/90 via-ink/35 via-45% to-transparent" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-ink/50 via-transparent via-50% to-transparent" />
 
       <div className="mx-auto flex w-full max-w-[1296px] flex-col gap-7 px-6 pb-14 pt-32 text-ivory md:px-8">
+        {/* The copy steps back while the date picker is open, so the calendar doesn't cut words in half */}
+        <div className="flex flex-col gap-7 transition-opacity duration-300 ease-out-strong group-has-[[data-picker=open]]/hero:opacity-0">
         {/* shortcut: add the district and city here once the location is decided */}
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#E9C9A0] motion-safe:animate-rise [animation-delay:120ms]">
           Red Dragon Hotel
@@ -31,6 +33,7 @@ export function Hero() {
         <p className="max-w-[620px] text-lg text-ivory/85 motion-safe:animate-rise [animation-delay:300ms]">
           From ₱2,500 a night. Free cancellation until the day before you arrive.
         </p>
+        </div>
         <div className="motion-safe:animate-rise [animation-delay:420ms]">
           <SearchForm />
         </div>
