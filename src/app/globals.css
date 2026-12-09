@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Brand colours: these become classes like bg-dragon, text-ink, border-line */
+/* Brand tokens: each becomes classes, like bg-dragon, text-ink, border-line, ease-out-strong */
 @theme {
   --color-dragon: #B3131C;    /* mark, primary buttons, rules */
   --color-ember: #7A0D13;     /* hover and pressed red */
@@ -11,25 +11,64 @@
   --color-line: #E6DED0;      /* borders */
   --color-gold: #B08D4A;      /* thin ornament only, never text */
 
-  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); /* snappy UI motion */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); /* snappy UI motion; EASE_OUT in src/lib/motion.ts */
 
-    --animate-nav-in: nav-in 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-nav-in: nav-in 400ms var(--ease-out-strong) both;
+  /* backwards, not both: a held transform would trap position:fixed children (the date picker sheet) */
+  --animate-rise: rise 700ms var(--ease-out-strong) backwards;
+  --animate-settle: settle 1800ms var(--ease-out-strong) both;
 
   @keyframes nav-in {
     from { opacity: 0; transform: translateY(-16px); }
   }
-
-  /* backwards, not both: a held transform would trap position:fixed children (the date picker sheet) */
-  --animate-rise: rise 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
-  --animate-settle: settle 1800ms cubic-bezier(0.23, 1, 0.32, 1) both;
-
   @keyframes rise {
     from { opacity: 0; transform: translateY(14px); }
   }
   @keyframes settle {
     from { transform: scale(1.06); }
   }
+}
 
+/* Fonts: "inline" because the values come from next/font at runtime */
+@theme inline {
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Shared building blocks, used as classes like any other utility */
+
+/* The page's content column: 1296px wide at most, with side padding */
+@utility site-container {
+  width: 100%;
+  max-width: 1296px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  @variant md {
+    padding-inline: 2rem;
+  }
+}
+
+/* Small tracked capitals above a heading; pair with a colour, like text-dragon */
+@utility eyebrow {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+}
+
+/* The label above a form field's value */
+@utility field-label {
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--color-stone);
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
 }
 
 /* Text highlight: dragon red with white text, site-wide */
@@ -38,25 +77,15 @@
   color: #fff;
 }
 
-
-
-/* Fonts: "inline" because the values come from next/font at runtime */
-@theme inline {
-  --font-display: var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-}
-
-body {
-  background: var(--color-ivory);
-  color: var(--color-ink);
-}
-
 /* One clear focus ring everywhere, for keyboard users */
 :focus-visible {
   outline: 2px solid var(--color-dragon);
   outline-offset: 3px;
 }
-/* Nav anchor links glide instead of jumping, unless the visitor asked for less motion */
+
+/* Anchor links glide instead of jumping, unless the visitor asked for less motion */
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+  }
 }

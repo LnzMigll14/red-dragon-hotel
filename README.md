@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Red Dragon Hotel
 
-## Getting Started
+A hotel reservation and management system: a guest site for finding and booking rooms, and an admin panel for the front desk. Portfolio project; payments run in Stripe test mode only.
 
-First, run the development server:
+Built with Next.js 16 (App Router), Supabase, Tailwind CSS v4 and Motion.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm test        # unit tests (Vitest)
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+First-time setup (Supabase, environment variables): [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/                  routes; (site)/ is the public site, wrapped in the nav and footer
+    globals.css         brand colours, fonts, animations and shared utilities
+  components/
+    layout/             site nav and footer
+    home/               home page sections
+    booking/            search form and date range picker
+    ui/                 small shared pieces: logo mark, scroll reveal
+    motion-provider.tsx makes every animation respect reduced-motion settings
+  lib/                  plain TypeScript: dates, money, hotel facts, room data, easing
+tests/unit/             Vitest tests
+supabase/               database migrations and SQL tests
+docs/                   design spec, build plan, setup guide and the HTML prototype
+public/                 images and brand files
+```
 
-## Learn More
+Shared utilities in `globals.css`:
 
-To learn more about Next.js, take a look at the following resources:
+- `site-container`: the 1296px content column, with side padding.
+- `eyebrow`: small tracked capitals above a heading.
+- `field-label`: the label above a form field's value.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The hotel's address, email and check-in times live in `src/lib/hotel.ts`. Change them there and every page follows.
