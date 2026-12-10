@@ -273,3 +273,36 @@ html[data-intro="leaving"] .preloader-edge {
     animation-delay: 0s !important;
   }
 }
+
+/* ---------- Scrollbar: lacquer block, a square red bar set in a parchment track ---------- */
+
+/* Chromium and Safari. Chromium ignores these if scrollbar-color is set, so that stays Firefox-only below */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-parchment);
+}
+::-webkit-scrollbar-track:vertical {
+  border-left: 1px solid var(--color-line);
+}
+::-webkit-scrollbar-track:horizontal {
+  border-top: 1px solid var(--color-line);
+}
+/* The parchment border sets the bar off from the track's edges */
+::-webkit-scrollbar-thumb {
+  background: var(--color-dragon);
+  border: 2px solid var(--color-parchment);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ember);
+}
+
+/* Firefox: colours only (its thumb shape can't be styled) */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--color-dragon) var(--color-parchment);
+  }
+}
