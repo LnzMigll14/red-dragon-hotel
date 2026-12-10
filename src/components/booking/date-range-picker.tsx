@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays, addMonths, formatShortDate, monthOf, nights, todayISO } from "@/lib/dates";
@@ -17,6 +17,10 @@ type Props = {
   onOpenChange: (open: boolean) => void;
 };
 
+// Room the calendar needs above the field, plus the floating nav's height (px)
+const PANEL_HEIGHT = 470;
+const NAV_HEIGHT = 80;
+
 const arrow =
   "absolute top-0 grid size-9 place-items-center rounded-full transition-colors duration-150 hover:bg-parchment disabled:opacity-30 disabled:hover:bg-transparent";
 
@@ -25,6 +29,7 @@ const twoUp = () => window.matchMedia("(min-width: 768px)").matches;
 
 // Check-in and check-out fields that open one calendar for the whole stay
 export function DateRangePicker({ checkIn, checkOut, onChange, open, onOpenChange }: Props) {
+  const [up, setUp] = useState(true);
   // Read the clock only while open: Next.js prerenders the closed form and would freeze the date
   const today = open ? todayISO() : "";
   const thisMonth = today && monthOf(today);
@@ -33,6 +38,21 @@ export function DateRangePicker({ checkIn, checkOut, onChange, open, onOpenChang
   const [hovered, setHovered] = useState("");
   const [viewStart, setViewStart] = useState("");
   const wrapper = useRef<HTMLDivElement>(null);
+
+  // On open (md and up), open upward if the calendar fits above the field, else toward the roomier side.
+  // Layout effect, so the panel never paints on the wrong side first
+  useLayoutEffect(() => {
+    if (!open || !wrapper.current) return;
+    const { top, bottom } = wrapper.current.getBoundingClientRect();
+    const above = top - NAV_HEIGHT;
+    const goesUp = above >= PANEL_HEIGHT || above > window.innerHeight - bottom;
+    setUp(goesUp);
+    // Opening downward: once the panel exists, scroll just enough to show all of it
+    if (!goesUp)
+      requestAnimationFrame(() =>
+        wrapper.current?.querySelector('[role="dialog"]')?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+      );
+  }, [open]);
   const calendar = useRef<HTMLDivElement>(null);
   const moveFocusPending = useRef(false);
   const triggers = { in: useRef<HTMLButtonElement>(null), out: useRef<HTMLButtonElement>(null) };
@@ -195,12 +215,17 @@ export function DateRangePicker({ checkIn, checkOut, onChange, open, onOpenChang
             key="panel"
             role="dialog"
             aria-label={phase === "in" ? "Choose check-in date" : "Choose check-out date"}
-            initial={{ opacity: 0, y: 6, scale: 0.98 }}
+            initial={{ opacity: 0, y: up ? 6 : -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.2, ease: EASE_OUT } }}
-            exit={{ opacity: 0, y: 4, scale: 0.99, transition: { duration: 0.12, ease: EASE_OUT } }}
+            exit={{ opacity: 0, y: up ? 4 : -4, scale: 0.99, transition: { duration: 0.12, ease: EASE_OUT } }}
             // Phones: a bottom sheet, since there is no room above the form.
-            // md and up: opens upward (the form sits at the bottom of the hero) and spans both date fields.
-            className="fixed inset-x-0 bottom-0 z-30 max-h-[85svh] overflow-y-auto rounded-t-xl border-t border-line bg-ivory p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink md:absolute md:bottom-full md:left-0 md:mb-3 md:max-h-none md:w-full md:min-w-[40rem] md:origin-bottom md:overflow-visible md:rounded md:border md:px-8 md:pt-7 md:pb-5 md:shadow-[0_-16px_48px_-16px_rgb(0_0_0/0.6)]"
+            // md and up: opens toward the free space and spans both date fields.
+            className={
+              "fixed inset-x-0 bottom-0 z-30 max-h-[85svh] overflow-y-auto rounded-t-xl border-t border-line bg-ivory p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink md:absolute md:left-0 md:max-h-none md:w-full md:min-w-[40rem] md:overflow-visible md:rounded md:border md:px-8 md:pt-7 md:pb-5 " +
+              (up
+                ? "md:bottom-full md:mb-3 md:origin-bottom md:shadow-[0_-16px_48px_-16px_rgb(0_0_0/0.6)]"
+                : "md:top-full md:bottom-auto md:mt-3 md:origin-top md:shadow-[0_24px_60px_-24px_rgb(0_0_0/0.6)]")
+            }
           >
             <div className="relative">
               <button
