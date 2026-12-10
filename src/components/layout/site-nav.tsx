@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -42,7 +42,6 @@ const panel: Variants = {
 
 // A floating pill that shrinks to a circle while you scroll down, and opens again when you scroll back up
 export function SiteNav() {
-  const pathname = usePathname();
   const [expanded, setExpanded] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const { scrollY } = useScroll();
@@ -109,13 +108,12 @@ export function SiteNav() {
 
           {NAV_LINKS.map((link) => (
             <motion.span key={link.href} variants={item} className="hidden md:block">
-              <Link
+              <NavLink
                 href={link.href}
-                aria-current={pathname === link.href ? "page" : undefined}
                 className="rounded-full px-3 py-2 text-sm font-medium text-stone transition-colors duration-150 ease-out-strong hover:text-ink aria-[current=page]:text-ink"
               >
                 {link.name}
-              </Link>
+              </NavLink>
             </motion.span>
           ))}
 
@@ -171,14 +169,13 @@ export function SiteNav() {
             <ul>
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link
+                  <NavLink
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    aria-current={pathname === link.href ? "page" : undefined}
                     className="block rounded-2xl px-4 py-3 font-display text-2xl font-semibold transition-colors duration-150 ease-out-strong hover:bg-parchment aria-[current=page]:bg-parchment"
                   >
                     {link.name}
-                  </Link>
+                  </NavLink>
                 </li>
               ))}
             </ul>
@@ -187,4 +184,21 @@ export function SiteNav() {
       </AnimatePresence>
     </header>
   );
+}
+
+type LinkProps = React.ComponentProps<typeof Link> & { href: string };
+
+// The current address is only known per request on pages like /rooms/[slug]. Reading it inside
+// Suspense keeps the nav in the instant static shell; only the "current page" mark streams in.
+function NavLink(props: LinkProps) {
+  return (
+    <Suspense fallback={<Link {...props} />}>
+      <CurrentPageLink {...props} />
+    </Suspense>
+  );
+}
+
+function CurrentPageLink(props: LinkProps) {
+  const pathname = usePathname();
+  return <Link {...props} aria-current={pathname === props.href ? "page" : undefined} />;
 }

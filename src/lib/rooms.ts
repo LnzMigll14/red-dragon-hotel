@@ -8,6 +8,7 @@ export const ROOM_TYPES = [
     description: "Queen bed, fine linen and a quiet desk by the window.",
     photo: "/images/rooms/standard.webp",
     alt: "Queen bed in ivory linen with a deep-red throw, beside a wooden writing desk at a tall window",
+    amenities: ["Queen bed", "Writing desk by the window", "Rain shower", "Breakfast included", "Wi-Fi"],
   },
   {
     slug: "deluxe",
@@ -17,6 +18,7 @@ export const ROOM_TYPES = [
     description: "King bed, a reading chair and room to spread out.",
     photo: "/images/rooms/deluxe.webp",
     alt: "King bed with a red velvet bench at its foot, a leather armchair by the window and walnut-panelled walls",
+    amenities: ["King bed", "Reading chair", "Bath and rain shower", "Breakfast included", "Wi-Fi"],
   },
   {
     slug: "family",
@@ -26,6 +28,7 @@ export const ROOM_TYPES = [
     description: "A bedroom plus a living and dining room for everyone.",
     photo: "/images/rooms/family.webp",
     alt: "Living and dining room with a round table for six and a sofa, opening onto a separate bedroom",
+    amenities: ["Separate bedroom", "Living and dining room", "Sofa bed", "Breakfast for five", "Wi-Fi"],
   },
   {
     slug: "dragon-suite",
@@ -35,5 +38,6 @@ export const ROOM_TYPES = [
     description: "Our finest: a private plunge pool above the sea.",
     photo: "/images/rooms/dragon-suite.webp",
     alt: "Suite terrace with a private infinity pool and loungers, overlooking palm-covered hills and the sea at sunset",
+    amenities: ["Private plunge pool", "Terrace above the sea", "King bed", "Marble bath", "Breakfast for four", "Butler on call"],
   },
 ];

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { MotionProvider } from "@/components/motion-provider";
+import { Preloader, PRELOADER_SCRIPT } from "@/components/preloader";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -21,8 +22,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    // suppressHydrationWarning: the preloader script adds data-intro to <html> before React hydrates
+    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />
+      </head>
       <body className="font-sans antialiased">
+        <Preloader />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

@@ -1,19 +1,11 @@
 import Image from "next/image";
 import { Reveal, RevealImage } from "@/components/ui/reveal";
 import { HOTEL } from "@/lib/hotel";
+import { HOTEL_PHOTOS } from "@/lib/hotel";
 
 const FACTS = ["Breakfast included", `Check-in from ${HOTEL.checkIn}`, "Lobby lounge & bar", "Pay online or at the desk"];
 
 // The first photo fills the left column; the other two stack on the right
-const PHOTOS = [
-  {
-    src: "/images/lounge.webp",
-    alt: "Lobby lounge with deep armchairs around low tables, a fireplace and lit display cabinets",
-    className: "row-span-2",
-  },
-  { src: "/images/bath.webp", alt: "Marble bathroom with a freestanding tub under warm wall lamps" },
-  { src: "/images/breakfast.webp", alt: "Breakfast of fruit, granola and fresh milk by a bright window" },
-];
 
 export function TheHotel() {
   return (
@@ -38,8 +30,8 @@ export function TheHotel() {
         </Reveal>
 
         <div className="grid grid-cols-2 grid-rows-[180px_180px] gap-3 md:grid-rows-[220px_220px] md:gap-4">
-          {PHOTOS.map((photo, i) => (
-            <RevealImage key={photo.src} delay={i * 0.15} className={`relative overflow-hidden rounded ${photo.className ?? ""}`}>
+          {HOTEL_PHOTOS.map((photo, i) => (
+            <RevealImage key={photo.src} delay={i * 0.15} className={`relative overflow-hidden rounded ${i === 0 ? "row-span-2" : ""}`}>
               <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
             </RevealImage>
           ))}

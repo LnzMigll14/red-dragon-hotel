@@ -7,3 +7,9 @@ export const HOTEL = {
   checkIn: "2:00 PM",
   checkOut: "12:00 noon",
 } as const;
+
+export const HOTEL_PHOTOS = [
+  { src: "/images/lounge.webp", alt: "Lobby lounge with deep armchairs around low tables, a fireplace and lit display cabinets" },
+  { src: "/images/bath.webp", alt: "Marble bathroom with a freestanding tub under warm wall lamps" },
+  { src: "/images/breakfast.webp", alt: "Breakfast of fruit, granola and fresh milk by a bright window" },
+];

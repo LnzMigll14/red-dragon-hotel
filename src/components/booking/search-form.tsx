@@ -4,18 +4,21 @@ import { useState } from "react";
 import Form from "next/form";
 import { nights as nightsBetween } from "@/lib/dates";
 import { DateRangePicker } from "./date-range-picker";
+import { MAX_GUESTS } from "@/lib/search";
 
-const MAX_GUESTS = 5;
 
 const stepper =
   "grid size-11 cursor-pointer place-items-center rounded-full border border-[#CFC5B5] text-lg leading-none " +
   "transition-transform duration-150 ease-out-strong active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40";
 
 // Dates and guests, submitted as a GET to /rooms?checkIn=…&checkOut=…&guests=…
-export function SearchForm() {
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
-  const [guests, setGuests] = useState(2);
+
+type Props = { checkIn?: string; checkOut?: string; guests?: number };
+
+export function SearchForm(props: Props) {
+ const [checkIn, setCheckIn] = useState(props.checkIn ?? "");
+  const [checkOut, setCheckOut] = useState(props.checkOut ?? "");
+  const [guests, setGuests] = useState(props.guests ?? 2);
   const [pickerOpen, setPickerOpen] = useState(false);
   const nights = nightsBetween(checkIn, checkOut);
 

@@ -12,11 +12,15 @@
   --color-gold: #B08D4A;      /* thin ornament only, never text */
 
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); /* snappy UI motion; EASE_OUT in src/lib/motion.ts */
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1); /* things moving across the screen, like the preloader curtain */
 
   --animate-nav-in: nav-in 400ms var(--ease-out-strong) both;
   /* backwards, not both: a held transform would trap position:fixed children (the date picker sheet) */
   --animate-rise: rise 700ms var(--ease-out-strong) backwards;
   --animate-settle: settle 1800ms var(--ease-out-strong) both;
+  /* SVG strokes that draw themselves: give the shape pathLength={1} and stroke-dasharray "1 2" */
+  --animate-draw: draw 700ms var(--ease-in-out-strong) backwards;
+  --animate-tick: draw 350ms var(--ease-out-strong) 550ms backwards;
 
   @keyframes nav-in {
     from { opacity: 0; transform: translateY(-16px); }
@@ -26,6 +30,9 @@
   }
   @keyframes settle {
     from { transform: scale(1.06); }
+  }
+  @keyframes draw {
+    from { stroke-dashoffset: 1; }
   }
 }
 
@@ -87,5 +94,182 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+}
+
+/* The red call-to-action button */
+@utility button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding-inline: 1.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-dragon);
+  color: white;
+  font-weight: var(--font-weight-semibold);
+  transition: transform 150ms var(--ease-out-strong), background-color 150ms var(--ease-out-strong);
+  &:hover { background-color: var(--color-ember); }
+  &:active { transform: scale(0.97); }
+}
+
+/* ---------- Preloader: the once-per-session intro (src/components/preloader.tsx) ---------- */
+
+.preloader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  place-items: center;
+}
+html[data-intro] .preloader {
+  display: grid;
+}
+/* The page is usable the moment the curtain starts to move */
+html[data-intro="leaving"] .preloader {
+  pointer-events: none;
+}
+
+/* Hold the page's own entrance (nav, hero) until the curtain lifts, so it plays where the guest can see it */
+html[data-intro="on"] :is(header, main),
+html[data-intro="on"] :is(header, main) * {
+  animation-play-state: paused;
+}
+
+/* 1. The dragon comes into focus */
+.preloader-mark {
+  animation: preloader-focus 1100ms var(--ease-out-strong) 100ms backwards;
+}
+@keyframes preloader-focus {
+  from { opacity: 0; transform: scale(0.88); filter: blur(12px); }
+}
+
+/* 2. RED DRAGON rises letter by letter out of a masked line */
+.preloader-word {
+  display: flex;
+  overflow: hidden;
+  padding-block: 0.12em;
+}
+.preloader-letter {
+  display: inline-block;
+  animation: preloader-letter 800ms var(--ease-out-strong) calc(380ms + var(--i) * 45ms) backwards;
+}
+@keyframes preloader-letter {
+  from { transform: translateY(110%); }
+}
+
+/* 3. The red rules draw outward from HOTEL, as in the lockup */
+.preloader-rule {
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--color-dragon);
+  animation: preloader-draw 900ms var(--ease-out-strong) 950ms backwards;
+}
+@keyframes preloader-draw {
+  from { transform: scaleX(0); }
+}
+.preloader-hotel {
+  animation: preloader-fade 700ms var(--ease-out-strong) 1050ms backwards;
+}
+@keyframes preloader-fade {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+/* 4. Leaving: the lockup lifts away, then the curtain wipes up from the bottom with a red line on its edge */
+.preloader-lockup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+html[data-intro="leaving"] .preloader-lockup {
+  animation: preloader-out 400ms var(--ease-out-strong) forwards;
+}
+@keyframes preloader-out {
+  to { opacity: 0; transform: translateY(-12px); }
+}
+.preloader-panel {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 0); /* a starting shape, so the wipe can interpolate */
+}
+html[data-intro="leaving"] .preloader-panel {
+  animation: preloader-lift 900ms var(--ease-in-out-strong) 150ms forwards;
+}
+@keyframes preloader-lift {
+  to { clip-path: inset(0 0 100% 0); }
+}
+/* A full-height layer with a 3px red strip at its bottom, moved by its own height: same timing as the
+   wipe, so the strip sits exactly on the curtain's edge */
+.preloader-edge {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--color-dragon) 3px, transparent 3px);
+  opacity: 0;
+}
+html[data-intro="leaving"] .preloader-edge {
+  opacity: 1;
+  animation: preloader-edge 900ms var(--ease-in-out-strong) 150ms forwards;
+}
+@keyframes preloader-edge {
+  to { translate: 0 -100%; }
+}
+
+/* ---------- Booking flow: room → details → confirmed (React <ViewTransition>, booking-steps.tsx) ---------- */
+
+/* Clicks made during a transition reach the new page */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Page content: each step leaves to the left and the next arrives from the right, the way forward.
+   Kept under 300ms in all: React holds back content that streams in until the running transition ends */
+::view-transition-old(.step-out) {
+  animation: step-out 160ms var(--ease-out-strong) both;
+}
+::view-transition-new(.step-in) {
+  animation: step-in 260ms var(--ease-out-strong) 20ms both;
+}
+@keyframes step-out {
+  to { opacity: 0; translate: -40px 0; }
+}
+@keyframes step-in {
+  from { opacity: 0; translate: 40px 0; }
+}
+
+/* The step tracker holds its place (or glides to the centre on the confirmed page) while its dark
+   marker slides to the next step, under the labels rather than over them */
+::view-transition-group(.step-morph),
+::view-transition-group(.step-marker) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-in-out-strong);
+}
+::view-transition-group(.step-marker) { z-index: 1; }
+::view-transition-group(.step-morph) { z-index: 2; }
+
+/* The room photo glides from the card, to the room page, to the checkout summary, above the pages
+   sliding beneath it. Its shape changes on the way, so both snapshots are cropped to the moving frame
+   instead of stretched */
+::view-transition-group(.photo-morph) {
+  z-index: 3;
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-in-out-strong);
+}
+::view-transition-image-pair(.photo-morph) {
+  overflow: clip;
+}
+::view-transition-old(.photo-morph),
+::view-transition-new(.photo-morph) {
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
