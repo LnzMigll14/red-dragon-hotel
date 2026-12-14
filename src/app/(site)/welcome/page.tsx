@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { DarkBehindNav } from "@/components/layout/dark-behind-nav";
 import { getFirstName } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Welcome", robots: { index: false } };
@@ -19,6 +20,7 @@ export default function WelcomePage() {
         className="-z-10 object-cover object-[72%_40%] motion-safe:animate-settle motion-safe:[animation-duration:3200ms] md:object-[50%_40%]"
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-ink/75" />
+      <DarkBehindNav />
       <Suspense fallback={null}>
         <Welcome />
       </Suspense>

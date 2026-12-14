@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* nav-dark: for the nav while a dark section is behind it. <DarkBehindNav> sets data-nav;
+   until it has run, finding that component on the page is enough, so the nav never flashes light */
+@custom-variant nav-dark {
+  html[data-nav="dark"] &,
+  html:not([data-nav]):has([data-dark-behind-nav]) & {
+    @slot;
+  }
+}
+
 /* Brand tokens: each becomes classes, like bg-dragon, text-ink, border-line, ease-out-strong */
 @theme {
   --color-dragon: #B3131C;    /* mark, primary buttons, rules */
@@ -14,7 +23,9 @@
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); /* snappy UI motion; EASE_OUT in src/lib/motion.ts */
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1); /* things moving across the screen, like the preloader curtain */
 
-  --animate-nav-in: nav-in 400ms var(--ease-out-strong) both;
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1); /* the nav's long, soft landing, like an iOS sheet */
+
+  --animate-nav-in: nav-in 400ms var(--ease-out-strong) backwards;
   /* backwards, not both: a held transform would trap position:fixed children (the date picker sheet) */
   --animate-rise: rise 700ms var(--ease-out-strong) backwards;
   --animate-settle: settle 1800ms var(--ease-out-strong) both;

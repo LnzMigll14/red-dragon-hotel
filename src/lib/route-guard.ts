@@ -1,7 +1,7 @@
 export type Role = "guest" | "admin" | null; // null = signed out
 
 // Exact or with a slash, so /administrator-bio doesn't count as /admin
-const isUnder = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
+export const isUnder = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
 export function routeGuard(path: string, role: Role): "allow" | "login" | "forbidden" {
   if (isUnder(path, "/admin")) {

@@ -69,7 +69,7 @@ The navigation folds into a menu, the form stacks, and the calendar becomes a bo
   - Hover previews the stay and its nights.
   - Full keyboard support: arrow keys move between days and across months, Escape closes, and focus returns to the field.
   - "Today" is Manila time, so a guest abroad can't book a day that is already over at the hotel.
-- **Floating navigation**: a pill that shrinks to a circle while you scroll down and opens again when you scroll back up. On phones it opens a menu.
+- **Floating navigation**: a glass pill that folds its links away while you scroll down and opens again when you scroll back up, with "Book a room" always in reach. It turns to smoky glass over dark sections, and on phones it grows into the menu.
 - **Database**:
   - Tables for profiles, room types, rooms, bookings and reviews.
   - A constraint that makes double-booking a room impossible.

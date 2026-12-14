@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { SearchForm } from "@/components/booking/search-form";
+import { DarkBehindNav } from "@/components/layout/dark-behind-nav";
 
 export function Hero() {
   return (
@@ -20,6 +21,8 @@ export function Hero() {
       {/* Two scrims keep the white text readable: one darkens the bottom, the other the left where the text sits */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink/90 via-ink/35 via-45% to-transparent" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-ink/50 via-transparent via-50% to-transparent" />
+
+      <DarkBehindNav />
 
       <div className="site-container flex flex-col gap-7 pt-32 pb-14 text-ivory">
         {/* The copy steps back while the date picker is open, so the calendar doesn't cut words in half */}
