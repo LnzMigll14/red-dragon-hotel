@@ -20,6 +20,11 @@
   --animate-settle: settle 1800ms var(--ease-out-strong) both;
   /* SVG strokes that draw themselves: give the shape pathLength={1} and stroke-dasharray "1 2" */
   --animate-draw: draw 700ms var(--ease-in-out-strong) backwards;
+  /* A message that opens its own space in a flex column with gap: set --gap to that gap. The child needs min-h-0 */
+  --animate-unfold: unfold 220ms var(--ease-out-strong) backwards;
+  /* Words that come into focus, for rare moments like the welcome page. Blur is costly: keep it to short text */
+  --animate-focus-in: focus-in 1000ms var(--ease-out-strong) backwards;
+  --animate-ripple: ripple 1400ms var(--ease-out-strong) 720ms backwards;
   --animate-tick: draw 350ms var(--ease-out-strong) 550ms backwards;
 
   @keyframes nav-in {
@@ -30,6 +35,16 @@
   }
   @keyframes settle {
     from { transform: scale(1.06); }
+  }
+  @keyframes unfold {
+    from { grid-template-rows: 0fr; margin-bottom: calc(var(--gap) * -1); opacity: 0; }
+  }
+  @keyframes focus-in {
+    from { opacity: 0; transform: translateY(20px) scale(0.97); filter: blur(12px); }
+  }
+  @keyframes ripple {
+    from { opacity: 0.7; transform: scale(1); }
+    to { opacity: 0; transform: scale(2.2); }
   }
   @keyframes draw {
     from { stroke-dashoffset: 1; }

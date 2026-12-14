@@ -1,19 +1,24 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, type Transition, type Variants } from "motion/react";
 import { LogoMark } from "@/components/ui/logo";
 import { EASE_OUT } from "@/lib/motion";
+import { signOut } from "@/app/(auth)/actions";
 
 const NAV_LINKS = [
   { name: "Rooms & suites", href: "/rooms" },
   { name: "The hotel", href: "/#hotel" },
   { name: "My bookings", href: "/account/bookings" },
-  { name: "Sign in", href: "/login" },
 ];
+
+const barLink =
+  "rounded-full px-3 py-2 text-sm font-medium text-stone transition-colors duration-150 ease-out-strong hover:text-ink aria-[current=page]:text-ink";
+const menuLink =
+  "block rounded-2xl px-4 py-3 font-display text-2xl font-semibold transition-colors duration-150 ease-out-strong hover:bg-parchment aria-[current=page]:bg-parchment";
 
 const COLLAPSE_AFTER = 150; // px scrolled down before the bar shrinks
 const EXPAND_AFTER = 80; // px scrolled back up before it opens again
@@ -41,7 +46,7 @@ const panel: Variants = {
 };
 
 // A floating pill that shrinks to a circle while you scroll down, and opens again when you scroll back up
-export function SiteNav() {
+export function SiteNav({ signedIn }: { signedIn: Promise<boolean> }) {
   const [expanded, setExpanded] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const { scrollY } = useScroll();
@@ -108,14 +113,14 @@ export function SiteNav() {
 
           {NAV_LINKS.map((link) => (
             <motion.span key={link.href} variants={item} className="hidden md:block">
-              <NavLink
-                href={link.href}
-                className="rounded-full px-3 py-2 text-sm font-medium text-stone transition-colors duration-150 ease-out-strong hover:text-ink aria-[current=page]:text-ink"
-              >
+              <NavLink href={link.href} className={barLink}>
                 {link.name}
               </NavLink>
             </motion.span>
           ))}
+          <motion.span variants={item} className="hidden md:block">
+            <AccountLink signedIn={signedIn} className={barLink} />
+          </motion.span>
 
           <motion.span variants={item}>
             <Link
@@ -169,15 +174,14 @@ export function SiteNav() {
             <ul>
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
-                  <NavLink
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="block rounded-2xl px-4 py-3 font-display text-2xl font-semibold transition-colors duration-150 ease-out-strong hover:bg-parchment aria-[current=page]:bg-parchment"
-                  >
+                  <NavLink href={link.href} onClick={() => setMenuOpen(false)} className={menuLink}>
                     {link.name}
                   </NavLink>
                 </li>
               ))}
+              <li>
+                <AccountLink signedIn={signedIn} className={menuLink} onClick={() => setMenuOpen(false)} />
+              </li>
             </ul>
           </motion.div>
         )}
@@ -201,4 +205,25 @@ function NavLink(props: LinkProps) {
 function CurrentPageLink(props: LinkProps) {
   const pathname = usePathname();
   return <Link {...props} aria-current={pathname === props.href ? "page" : undefined} />;
+}
+
+type AccountProps = { signedIn: Promise<boolean>; className: string; onClick?: () => void };
+
+// "Sign in" or "Sign out". The session is only known per request, so it streams in after the instant shell;
+// until then an invisible "Sign in" holds the space.
+function AccountLink(props: AccountProps) {
+  return (
+    <Suspense fallback={<span aria-hidden className={`${props.className} invisible`}>Sign in</span>}>
+      <AccountLinkReady {...props} />
+    </Suspense>
+  );
+}
+
+function AccountLinkReady({ signedIn, className, onClick }: AccountProps) {
+  if (!use(signedIn)) return <NavLink href="/login" className={className} onClick={onClick}>Sign in</NavLink>;
+  return (
+    <form action={signOut} onSubmit={onClick}>
+      <button type="submit" className={`${className} w-full cursor-pointer text-left`}>Sign out</button>
+    </form>
+  );
 }

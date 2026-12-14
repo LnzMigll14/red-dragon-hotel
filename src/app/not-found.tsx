@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
+import { isSignedIn } from "@/lib/auth";
 import { ErrorScreen, outlineButton } from "@/components/ui/error-screen";
 
 export const metadata: Metadata = { title: "Page not found" };
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <>
-      <SiteNav />
+      <SiteNav signedIn={isSignedIn()} />
       <ErrorScreen
         eyebrow="Page not found"
         title="This door doesn't lead anywhere"

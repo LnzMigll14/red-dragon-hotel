@@ -4,7 +4,7 @@ import Form from "next/form";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { BookingSteps, StepContent } from "@/components/booking/booking-steps";
-import { ConfirmButton } from "@/components/booking/confirm-button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { PriceSummary } from "@/components/booking/price-summary";
 import { TextField } from "@/components/ui/text-field";
 import { formatShortDate } from "@/lib/dates";
@@ -88,7 +88,7 @@ async function Checkout({ params, searchParams }: PageProps<"/book/[slug]">) {
           ))}
         </fieldset>
 
-        <ConfirmButton />
+        <SubmitButton pendingLabel="Confirming your booking">Confirm booking</SubmitButton>
       </Form>
 
       <aside aria-label="Booking summary" className="flex h-fit flex-col overflow-hidden rounded border border-line bg-white lg:sticky lg:top-24">

@@ -38,10 +38,12 @@ export function TextField({ label, error, ...input }: Props) {
         className="h-12 scroll-mt-32 rounded-sm border border-[#CFC5B5] bg-white px-4 text-base font-normal transition-colors duration-150 aria-invalid:border-dragon"
       />
       {invalid && (
-        <p id={`${id}-error`} className="flex items-center gap-2 text-sm text-dragon">
-          <CircleAlert aria-hidden className="size-4 shrink-0" />
-          {error}
-        </p>
+        <div className="grid grid-rows-[1fr] overflow-hidden [--gap:0.5rem] motion-safe:animate-unfold">
+          <p id={`${id}-error`} className="flex min-h-0 items-center gap-2 text-sm text-dragon">
+            <CircleAlert aria-hidden className="size-4 shrink-0" />
+            {error}
+          </p>
+        </div>
       )}
     </div>
   );

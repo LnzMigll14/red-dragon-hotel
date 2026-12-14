@@ -1,0 +1,48 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { routeGuard, type Role } from "@/lib/route-guard";
+
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        // Runs when the session is refreshed: pass the new cookies to the page and to the browser
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+        },
+      },
+    },
+  );
+
+  const { data } = await supabase.auth.getClaims(); // checks the session, refreshing it if it expired
+  const userId = data?.claims.sub;
+  const { pathname, search } = request.nextUrl;
+
+  let role: Role = userId ? "guest" : null;
+  // Only admin pages need the real role, so other pages skip the database
+  if (userId && pathname.startsWith("/admin")) {
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
+    if (profile?.role === "admin") role = "admin";
+  }
+
+  const verdict = routeGuard(pathname, role);
+  if (verdict === "allow") return response;
+
+  const target = verdict === "login" ? `/login?next=${encodeURIComponent(pathname + search)}` : "/";
+  const redirect = NextResponse.redirect(new URL(target, request.url));
+  response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie)); // keep a refreshed session
+  return redirect;
+}
+
+// Every page, but not images, fonts or Next's own files
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|.*\\.(?:ico|png|webp|svg|jpg)$).*)"],
+};
