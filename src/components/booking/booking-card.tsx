@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { outlineButton } from "@/components/ui/error-screen";
 import { bookingReference, canCancel, paymentLabel, type Booking } from "@/lib/bookings";
 import { formatLongDate } from "@/lib/dates";
 import { HOTEL } from "@/lib/hotel";
 import { formatPHP } from "@/lib/money";
+import { CancelForm } from "./cancel-form";
 
 const STATUS = {
   pending: { label: "Awaiting payment", style: "border-dragon text-dragon" },
@@ -69,10 +69,7 @@ export function BookingCard({ booking }: { booking: Booking }) {
                 Your room goes back on sale straight away, and this can&apos;t be undone.
                 {booking.payment_status === "paid" && " We'll refund your payment in full."}
               </p>
-              {/* shortcut: does nothing yet; a later part turns this into a form that calls cancel_booking */}
-              <button type="button" className={`${outlineButton} cursor-pointer`}>
-                Yes, cancel it
-              </button>
+              <CancelForm bookingId={booking.id} />
             </div>
           </details>
         )}

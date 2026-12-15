@@ -1,11 +1,11 @@
 "use client";
 
 import { Suspense, useActionState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { TextField } from "@/components/ui/text-field";
 import { signIn } from "../actions";
-import Link from "next/link";
 
 export function LoginForm() {
   const [state, action] = useActionState(signIn, null);

@@ -3,9 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatPHP } from "@/lib/money";
 import type { Room } from "@/lib/rooms";
-
 import { stayQuery, type Search } from "@/lib/search";
-
 
 // With nights, the price line shows the stay's total instead of the nightly rate
 export function RoomCard({ room, search }: { room: Room; search?: Search }) {

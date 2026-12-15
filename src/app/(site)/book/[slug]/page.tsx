@@ -1,15 +1,15 @@
 import { Suspense, ViewTransition } from "react";
 import { io } from "next/cache";
-import { getGuest } from "@/lib/auth";
-import { BookingForm } from "./booking-form";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { BookingSteps, StepContent } from "@/components/booking/booking-steps";
 import { PriceSummary } from "@/components/booking/price-summary";
+import { getGuest } from "@/lib/auth";
 import { formatShortDate } from "@/lib/dates";
 import { PAYMENT_METHODS } from "@/lib/payment";
 import { getRoom } from "@/lib/rooms";
 import { parseSearch, stayQuery } from "@/lib/search";
+import { BookingForm } from "./booking-form";
 
 export default function BookPage(props: PageProps<"/book/[slug]">) {
   return (

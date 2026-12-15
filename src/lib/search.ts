@@ -1,7 +1,7 @@
 import { fromISODate, nights as nightsBetween, toISODate, todayISO } from "./dates";
 
 export const MAX_GUESTS = 5;
-export const MAX_NIGHTS = 30;
+const MAX_NIGHTS = 30;
 
 type Params = Record<string, string | string[] | undefined>;
 export type Search = { checkIn: string; checkOut: string; guests: number; nights: number; error?: string };

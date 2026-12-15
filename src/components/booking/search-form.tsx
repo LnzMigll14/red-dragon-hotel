@@ -6,7 +6,6 @@ import { nights as nightsBetween } from "@/lib/dates";
 import { DateRangePicker } from "./date-range-picker";
 import { MAX_GUESTS } from "@/lib/search";
 
-
 const stepper =
   "grid size-11 cursor-pointer place-items-center rounded-full border border-[#CFC5B5] text-lg leading-none " +
   "transition-transform duration-150 ease-out-strong active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40";

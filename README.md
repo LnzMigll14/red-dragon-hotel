@@ -6,7 +6,7 @@ It is a portfolio project built to behave like a live product: real database rul
 
 ![Home page: the hotel's lobby at dusk under crystal chandeliers, with the headline "Rooms and suites with a sense of occasion" and a search form for dates and guests](docs/screenshots/home.webp)
 
-> **Status:** in progress. The database, its security rules and the guest home page are built. Sign-in, the booking flow, payments and the admin panel are next; see the [roadmap](#roadmap).
+> **Status:** in progress. Guests can create an account, search for a free room, book it (paying at the hotel), and view or cancel their stays. Booking emails, card payments and the admin panel are next; see the [roadmap](#roadmap).
 
 ## Contents
 
@@ -70,6 +70,10 @@ The navigation folds into a menu, the form stacks, and the calendar becomes a bo
   - Full keyboard support: arrow keys move between days and across months, Escape closes, and focus returns to the field.
   - "Today" is Manila time, so a guest abroad can't book a day that is already over at the hotel.
 - **Floating navigation**: a glass pill that folds its links away while you scroll down and opens again when you scroll back up, with "Book a room" always in reach. It turns to smoky glass over dark sections, and on phones it grows into the menu.
+- **Accounts**: sign-up with email confirmation, sign-in, password reset, and a page to change name and phone. The emails carry the hotel's branding.
+- **Availability search**: shows only room types with a room free for the whole stay and big enough for the party.
+- **Booking**: room, details, confirmation. The database picks the room and works out the price. Guests pay at the hotel for now.
+- **My bookings**: upcoming and past stays, with free cancellation until the day before arrival.
 - **Database**:
   - Tables for profiles, room types, rooms, bookings and reviews.
   - A constraint that makes double-booking a room impossible.
@@ -82,11 +86,8 @@ The navigation folds into a menu, the form stacks, and the calendar becomes a bo
 ### Planned
 
 **Guests**
-- Sign up and sign in, with email confirmation.
-- Search availability.
-- Book and pay online (Stripe test cards) or pay at the hotel.
+- Pay online with Stripe test cards.
 - Get confirmation and cancellation emails.
-- Manage and cancel bookings.
 - Review a stay after check-out.
 
 **Admins**
@@ -133,12 +134,12 @@ With Docker Desktop open:
 npx supabase start
 ```
 
-The first run downloads images for a few minutes, then applies the migrations in `supabase/migrations`. It prints an API URL, an anon key and a service-role key: you need them in the next step.
+The first run downloads images for a few minutes, then applies the migrations in `supabase/migrations` and adds the rooms from `supabase/seed.sql`. It prints an API URL, an anon key and a service-role key: you need them in the next step.
 
 | Local tool | Address |
 |---|---|
 | Supabase Studio (browse the database) | http://127.0.0.1:54323 |
-| Mailpit (sign-up emails land here) | http://127.0.0.1:54324 |
+| Mailpit (sign-up and password emails land here) | http://127.0.0.1:54324 |
 
 ### 3. Environment variables
 
@@ -175,7 +176,7 @@ Open http://localhost:3000.
 | `npm test` | Unit tests (Vitest) |
 | `npm run lint` | ESLint |
 | `npx supabase test db` | Database tests (pgTAP) |
-| `npx supabase db reset` | Rebuild the **local** database from the migrations |
+| `npx supabase db reset` | Rebuild the **local** database from the migrations and seed data. Deletes local accounts and bookings |
 
 A longer walkthrough, with what to learn at each step, is in [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).
 
@@ -184,24 +185,36 @@ A longer walkthrough, with what to learn at each step, is in [docs/GETTING-START
 ```
 src/
   app/                    routes
-    (site)/               the public site, wrapped in the nav and footer
+    (site)/               the public site, booking and account pages, wrapped in the nav and footer
+    (auth)/               sign-up, sign-in and password reset
+    auth/confirm/         where the links in our emails land
     globals.css           brand colours, fonts, animations and shared utilities
     layout.tsx            fonts, metadata and the motion provider
   components/
-    layout/               site-nav.tsx, site-footer.tsx
+    layout/               nav, footer, account tabs
     home/                 hero, rooms-preview, the-hotel, find-us
-    booking/              search-form, date-range-picker, calendar-month
-    ui/                   logo mark, scroll reveal
+    rooms/                room cards and search results
+    booking/              search form, date picker, checkout steps, booking card, cancel form
+    ui/                   logo mark, form field, submit button, error screen, scroll reveal
     motion-provider.tsx   makes every animation respect reduced motion
   lib/                    plain TypeScript, no React
     dates.ts              "YYYY-MM-DD" date helpers: nights, todayISO, formatting
     money.ts              formatPHP: centavos to "₱2,500.00"
     hotel.ts              address, email and check-in times, in one place
-    rooms.ts              room types (until they are read from Supabase)
+    rooms.ts              room types and availability, from Supabase
+    bookings.ts           the guest's stays, and what can be cancelled
+    auth.ts               who is signed in, and their details
+    search.ts             reads and checks the dates and guests in the address
+    route-guard.ts        which pages need sign-in or the admin role
+    errors.ts             database errors in plain words
+    supabase/             the Supabase client for the server
     motion.ts             the shared easing curve
+  proxy.ts                refreshes the session and guards pages
 tests/unit/               Vitest tests
 supabase/
-  migrations/             schema and Row Level Security, as SQL
+  migrations/             schema, Row Level Security and booking functions, as SQL
+  seed.sql                the room types and rooms
+  templates/              the branded account emails
   tests/                  pgTAP database tests
 docs/
   superpowers/specs/      the design spec: users, domain rules, security, brand
@@ -273,7 +286,7 @@ Defined in `src/app/globals.css`:
 ### Security
 
 - **Row Level Security on every table:** guests read only their own bookings and profile. Only admins can change rooms, room types and booking statuses.
-- **No direct booking inserts:** guests can't write booking rows themselves, so they can't set their own price. Bookings are created by database functions (Task 4).
+- **No direct booking inserts:** guests can't write booking rows themselves, so they can't set their own price. Bookings are created and cancelled by database functions.
 - **Roles:** a column lock lets users edit only their name and phone, so a guest can't promote themselves. Admin is granted only by SQL.
 - **Server-only keys (by design):** the service-role key and the Stripe secrets will be used only on the server, and payments will accept only Stripe test keys.
 
@@ -283,10 +296,10 @@ The full rules are in the [design spec](docs/superpowers/specs/2026-12-08-red-dr
 
 ```bash
 npm test                 # TypeScript unit tests
-npx supabase test db     # database tests: schema, constraints and RLS policies
+npx supabase test db     # database tests: schema, RLS policies and booking functions
 ```
 
-- **Unit tests** cover the date and money helpers: night counts across month ends and time zones, calendar steps across year ends, and peso formatting.
+- **Unit tests** cover dates, peso formatting, search input, page access, booking rules and error messages.
 - **Database tests** check:
   - Overlapping bookings are rejected, while a same-day turnover is allowed.
   - Signing up creates a profile.
@@ -301,10 +314,10 @@ The build follows the [plan](docs/superpowers/plans/2026-12-08-red-dragon-hotel.
 
 - [x] 1. Core database tables and the double-booking constraint
 - [x] 2. Row Level Security policies
-- [ ] 3. Sign-up, sign-in and route guards
-- [ ] 4. Booking functions in the database
-- [ ] 5. Room catalog and availability search (*home page and search form done*)
-- [ ] 6. Booking flow, my bookings and emails
+- [x] 3. Sign-up, sign-in and route guards
+- [x] 4. Booking functions in the database
+- [x] 5. Room catalog and availability search
+- [ ] 6. Booking flow, my bookings and emails (*booking emails left*)
 - [ ] 7. Stripe test payments and webhook
 - [ ] 8. Admin: rooms and photo uploads
 - [ ] 9. Admin: booking workflow

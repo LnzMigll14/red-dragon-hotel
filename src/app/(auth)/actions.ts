@@ -1,8 +1,8 @@
 "use server";
 
-import { safeNext } from "@/lib/route-guard";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { safeNext } from "@/lib/route-guard";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { email: string; fullName?: string; error?: string; sent?: boolean } | null;
@@ -50,7 +50,6 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   return { email, sent: true };
 }
 
-
 // Emails a link to choose a new password
 export async function requestPasswordReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get("email") ?? "");
@@ -79,7 +78,6 @@ export async function resetPassword(
 
   return { done: true };
 }
-
 
 export async function signOut() {
   const supabase = await createClient();

@@ -34,5 +34,3 @@ test("stayQuery carries a valid stay", () => {
 test("stayQuery is empty without a stay", () => {
   expect(stayQuery({ checkIn: "", checkOut: "", guests: 2, nights: 0 })).toBe("");
 });
-
-

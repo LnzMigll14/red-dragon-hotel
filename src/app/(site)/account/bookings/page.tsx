@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import Link from "next/link";
 import { BookingCard } from "@/components/booking/booking-card";
+import { AccountTabs } from "@/components/layout/account-tabs";
 import { Reveal } from "@/components/ui/reveal";
 import { getMyBookings, isUpcoming, type Booking } from "@/lib/bookings";
 
@@ -11,8 +12,8 @@ export const metadata: Metadata = { title: "My bookings" };
 export default function MyBookingsPage() {
   return (
     <main className="site-container flex max-w-[1040px] flex-col gap-12 pt-32 pb-24">
-      <div className="flex flex-col gap-3.5">
-        <p className="eyebrow text-dragon">My bookings</p>
+      <div className="flex flex-col gap-6">
+        <AccountTabs current="/account/bookings" />
         <h1 className="font-display text-4xl leading-[1.02] font-semibold md:text-[56px]">Your stays with us</h1>
       </div>
 

@@ -17,7 +17,7 @@ export async function createClient() {
           try {
             cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
           } catch {
-            // Pages can't set cookies, only actions and routes can. proxy.ts (part 2b) refreshes the session for them
+            // Pages can't set cookies, only actions and routes can. proxy.ts refreshes the session for them
           }
         },
       },

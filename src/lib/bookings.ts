@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addDays, todayISO } from "@/lib/dates";
+import { todayISO } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
 export type Booking = {
@@ -32,7 +32,6 @@ export function paymentLabel(b: Booking) {
   return b.payment_method === "pay_at_hotel" ? "Pay at the front desk" : "Waiting for payment";
 }
 
-
 const FIELDS =
   "id, check_in, check_out, guests, total_cents, status, payment_method, payment_status, room:rooms(type:room_types(slug, name, photos))";
 
@@ -50,14 +49,16 @@ export async function getBooking(id: string): Promise<Booking | null> {
   return data;
 }
 
-// shortcut: mock stays, dated from today; the next part selects the guest's own bookings from Supabase
+// The guest's own stays
 export async function getMyBookings(): Promise<Booking[]> {
-  const day = (n: number) => addDays(todayISO(), n);
-  const room = (slug: string, name: string) => ({ type: { slug, name, photos: [`/images/rooms/${slug}.webp`] } });
-  return [
-    { id: "3f9a1c20-0000-4000-8000-000000000001", check_in: day(12), check_out: day(14), guests: 2, total_cents: 2400000, status: "confirmed", payment_method: "pay_at_hotel", payment_status: "unpaid", room: room("dragon-suite", "Dragon Suite") },
-    { id: "b27e84d1-0000-4000-8000-000000000002", check_in: day(40), check_out: day(43), guests: 4, total_cents: 1800000, status: "confirmed", payment_method: "online", payment_status: "paid", room: room("family", "Family") },
-    { id: "5c01d9ef-0000-4000-8000-000000000003", check_in: day(-30), check_out: day(-29), guests: 1, total_cents: 250000, status: "checked_out", payment_method: "pay_at_hotel", payment_status: "paid", room: room("standard", "Standard") },
-    { id: "e8d3307a-0000-4000-8000-000000000004", check_in: day(5), check_out: day(8), guests: 2, total_cents: 1200000, status: "cancelled", payment_method: "online", payment_status: "refunded", room: room("deluxe", "Deluxe") },
-  ];
+  const supabase = await createClient();
+  const { data: session } = await supabase.auth.getClaims();
+  if (!session) return [];
+  const { data, error } = await supabase
+    .from("bookings")
+    .select(FIELDS)
+    .eq("user_id", session.claims.sub) // an admin can read every booking, so ask for their own
+    .overrideTypes<Booking[], { merge: false }>();
+  if (error) throw error;
+  return data;
 }
