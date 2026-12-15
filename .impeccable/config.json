@@ -9,6 +9,24 @@
         "rule": "overused-font",
         "value": "inter",
         "createdAt": "2026-12-08T12:54:44.062Z"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "supabase/templates/confirmation.html"
+        ],
+        "createdAt": "2026-12-15T09:49:05.905Z",
+        "reason": "Project spec: Ivory and parchment are the chosen Imperial brand colours (Brand section, 2026-12-08)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "supabase/templates/recovery.html"
+        ],
+        "createdAt": "2026-12-15T09:49:06.156Z",
+        "reason": "Project spec: Ivory and parchment are the chosen Imperial brand colours (Brand section, 2026-12-08)"
       }
     ]
   }
