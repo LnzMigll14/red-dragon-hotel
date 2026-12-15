@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { TextField } from "@/components/ui/text-field";
 import { signIn } from "../actions";
+import Link from "next/link";
 
 export function LoginForm() {
   const [state, action] = useActionState(signIn, null);
@@ -48,6 +49,14 @@ export function LoginForm() {
         autoComplete="current-password"
         error="Enter your password."
       />
+
+      <Link
+        href="/forgot-password"
+        className="self-start text-sm font-medium underline underline-offset-4"
+      >
+        Forgot your password?
+      </Link>
+
       <SubmitButton pendingLabel="Signing you in">Sign in</SubmitButton>
     </form>
   );

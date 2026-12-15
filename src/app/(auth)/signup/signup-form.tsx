@@ -12,6 +12,8 @@ export function SignupForm() {
     return (
       <p role="status" className="motion-safe:animate-rise rounded border border-line bg-white px-5 py-4 text-[15px]">
         Check your email. We sent a link to <strong>{state.email}</strong> to finish creating your account.
+        {/* Supabase sends nothing to an address that already has an account, and won't tell us, so cover both cases */}
+        <span className="mt-2 block text-stone">No email? You may already have an account, so try signing in.</span>
       </p>
     );
   }

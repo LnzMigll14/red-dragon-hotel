@@ -50,6 +50,37 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   return { email, sent: true };
 }
 
+
+// Emails a link to choose a new password
+export async function requestPasswordReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "");
+  if (!z.email().safeParse(email).success) return { email, error: "Enter an email like name@example.com." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  // 429 means "too soon after the last one". Only real accounts get it, so showing it would reveal who has one
+  if (error && error.status !== 429) return { email, error: "We couldn't send the link. Try again in a moment." };
+
+  return { email, sent: true };
+}
+
+// The emailed link has already signed the guest in, so this only saves the new password
+export async function resetPassword(
+  _prev: { done?: boolean; error?: string } | null,
+  formData: FormData,
+): Promise<{ done?: boolean; error?: string }> {
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 8) return { error: "Use at least 8 characters." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error?.code === "same_password") return { error: "That's already your password. Choose a new one." };
+  if (error) return { error: "We couldn't save your password. Ask for a new link and try again." };
+
+  return { done: true };
+}
+
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" }); // this device only

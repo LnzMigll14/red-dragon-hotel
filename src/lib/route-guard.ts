@@ -8,7 +8,7 @@ export function routeGuard(path: string, role: Role): "allow" | "login" | "forbi
     if (!role) return "login";
     return role === "admin" ? "allow" : "forbidden";
   }
-  if (["/account", "/book", "/welcome"].some((base) => isUnder(path, base))) return role ? "allow" : "login";
+  if (["/account", "/book", "/welcome", "/reset-password"].some((base) => isUnder(path, base))) return role ? "allow" : "login";
   return "allow";
 }
 

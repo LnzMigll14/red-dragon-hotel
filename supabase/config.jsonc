@@ -275,6 +275,10 @@
   "confirmation": {
     "subject": "Confirm your Red Dragon Hotel account",
     "content_path": "./supabase/templates/confirmation.html"
+  },
+  "recovery": {
+    "subject": "Choose a new Red Dragon Hotel password",
+    "content_path": "./supabase/templates/recovery.html"
   }
 },
 
