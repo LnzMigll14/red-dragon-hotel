@@ -12,3 +12,10 @@ export async function getFirstName(): Promise<string | undefined> {
   const { data } = await supabase.auth.getClaims();
   return data?.claims.user_metadata?.full_name?.trim().split(/\s+/)[0] || undefined;
 }
+
+// Who the booking is for
+export async function getGuest() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return { name: data?.claims.user_metadata?.full_name as string | undefined, email: data?.claims.email };
+}

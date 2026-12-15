@@ -1,14 +1,11 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BookingSteps } from "@/components/booking/booking-steps";
 import { formatLongDate } from "@/lib/dates";
 import { HOTEL } from "@/lib/hotel";
 import { formatPHP } from "@/lib/money";
-import { PAYMENT_METHODS } from "@/lib/payment";
-import { getRoom } from "@/lib/rooms";
-import { parseSearch } from "@/lib/search";
+import { bookingReference, getBooking, paymentLabel } from "@/lib/bookings";
 
 export default function ConfirmedPage({ searchParams }: PageProps<"/book/confirmed">) {
   return (
@@ -22,22 +19,18 @@ export default function ConfirmedPage({ searchParams }: PageProps<"/book/confirm
   );
 }
 
-// shortcut: rebuilt from the URL; Task 6 loads the saved booking by id instead
 async function Confirmation({ searchParams }: Pick<PageProps<"/book/confirmed">, "searchParams">) {
-  const params = await searchParams;
-  await io(); // parseSearch reads today's date, which must happen per request, not once at build
-  const room = await getRoom(String(params.room));
-  const method = PAYMENT_METHODS.find((m) => m.value === params.pay);
-  const search = parseSearch(params);
-  if (!room || !method || search.nights === 0) redirect("/rooms");
+  const { id } = await searchParams;
+  const booking = await getBooking(String(id));
+  if (booking?.status !== "confirmed") redirect("/account/bookings"); // not theirs, or cancelled since
 
   const rows = [
-    ["Room", room.name],
-    ["Arrive", `${formatLongDate(search.checkIn)}, from ${HOTEL.checkIn}`],
-    ["Leave", `${formatLongDate(search.checkOut)}, by ${HOTEL.checkOut}`],
-    ["Guests", String(search.guests)],
-    ["Payment", method.confirmed],
-    ["Total", formatPHP(room.price_per_night_cents * search.nights, { whole: true })],
+    ["Room", booking.room.type.name],
+    ["Arrive", `${formatLongDate(booking.check_in)}, from ${HOTEL.checkIn}`],
+    ["Leave", `${formatLongDate(booking.check_out)}, by ${HOTEL.checkOut}`],
+    ["Guests", String(booking.guests)],
+    ["Payment", paymentLabel(booking)],
+    ["Total", formatPHP(booking.total_cents, { whole: true })],
   ];
 
   return (
@@ -60,9 +53,8 @@ async function Confirmation({ searchParams }: Pick<PageProps<"/book/confirmed">,
       <h1 className="font-display text-4xl leading-[1.05] font-semibold motion-safe:animate-rise motion-safe:[animation-delay:520ms] md:text-5xl">
         Your room is waiting
       </h1>
-      {/* shortcut: fake reference; Task 6 shows the first 8 characters of the booking id */}
       <p className="text-[17px] text-ink/80 motion-safe:animate-rise motion-safe:[animation-delay:590ms]">
-        We&apos;ve emailed your confirmation. Your booking reference is <strong className="text-ink">RD-DEMO01</strong>.
+        Your booking reference is <strong className="text-ink">{bookingReference(booking.id)}</strong>.
       </p>
 
       <dl className="w-full divide-y divide-line border-y border-line text-left">
