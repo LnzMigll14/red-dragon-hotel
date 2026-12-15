@@ -1,5 +1,6 @@
 begin;
 select plan(5);
+truncate room_types cascade; -- start with no rooms or bookings; the rollback at the end brings them back
 
 -- ---------- test data (created as the database owner, which bypasses RLS) ----------
 insert into auth.users (id, email) values

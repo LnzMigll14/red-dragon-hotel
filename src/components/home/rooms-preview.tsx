@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { RoomCard } from "@/components/rooms/room-card";
 import { Reveal } from "@/components/ui/reveal";
-import { ROOM_TYPES } from "@/lib/rooms";
+import { Suspense } from "react";
+import { getRooms } from "@/lib/rooms";
 
 export function RoomsPreview() {
   return (
@@ -18,15 +19,24 @@ export function RoomsPreview() {
         </Link>
       </Reveal>
 
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {ROOM_TYPES.map((room, i) => (
-          <li key={room.slug}>
-            <Reveal delay={i * 0.08} className="h-full">
-              <RoomCard room={room} />
-            </Reveal>
-          </li>
-        ))}
-      </ul>
+      <Suspense fallback={<div className="min-h-[440px]" />}>
+        <RoomCards />
+      </Suspense>
     </section>
+  );
+}
+
+async function RoomCards() {
+  const rooms = await getRooms();
+  return (
+    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {rooms.map((room, i) => (
+        <li key={room.slug}>
+          <Reveal delay={i * 0.08} className="h-full">
+            <RoomCard room={room} />
+          </Reveal>
+        </li>
+      ))}
+    </ul>
   );
 }

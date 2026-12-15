@@ -1,5 +1,6 @@
 begin;
 select plan(5);
+truncate room_types cascade; -- start with no rooms or bookings; the rollback at the end brings them back
 
 -- 1. the bookings table exists
 select has_table('public', 'bookings', 'bookings exists');

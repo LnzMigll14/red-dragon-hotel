@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { SearchForm } from "@/components/booking/search-form";
 import { formatShortDate } from "@/lib/dates";
-import { ROOM_TYPES } from "@/lib/rooms";
+import { getAvailableRooms, getRooms } from "@/lib/rooms";
 import { Reveal } from "@/components/ui/reveal";
 import { parseSearch, stayQuery } from "@/lib/search";
 import { RoomCard } from "./room-card";
@@ -14,8 +14,7 @@ export async function RoomResults({ searchParams }: Props) {
   const search = parseSearch(params);
   const { nights, guests } = search;
 
-  // shortcut: capacity check only; Task 4 replaces this with rpc("available_room_types") for real availability
-  const rooms = nights > 0 ? ROOM_TYPES.filter((r) => r.capacity >= guests) : ROOM_TYPES;
+  const rooms = nights > 0 ? await getAvailableRooms(search) : await getRooms();
 
   return (
     <>

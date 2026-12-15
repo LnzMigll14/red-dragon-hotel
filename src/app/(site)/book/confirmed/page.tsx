@@ -7,7 +7,7 @@ import { formatLongDate } from "@/lib/dates";
 import { HOTEL } from "@/lib/hotel";
 import { formatPHP } from "@/lib/money";
 import { PAYMENT_METHODS } from "@/lib/payment";
-import { ROOM_TYPES } from "@/lib/rooms";
+import { getRoom } from "@/lib/rooms";
 import { parseSearch } from "@/lib/search";
 
 export default function ConfirmedPage({ searchParams }: PageProps<"/book/confirmed">) {
@@ -26,7 +26,7 @@ export default function ConfirmedPage({ searchParams }: PageProps<"/book/confirm
 async function Confirmation({ searchParams }: Pick<PageProps<"/book/confirmed">, "searchParams">) {
   const params = await searchParams;
   await io(); // parseSearch reads today's date, which must happen per request, not once at build
-  const room = ROOM_TYPES.find((r) => r.slug === params.room);
+  const room = await getRoom(String(params.room));
   const method = PAYMENT_METHODS.find((m) => m.value === params.pay);
   const search = parseSearch(params);
   if (!room || !method || search.nights === 0) redirect("/rooms");

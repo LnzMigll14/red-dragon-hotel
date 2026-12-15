@@ -2,11 +2,10 @@ import { ViewTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { formatPHP } from "@/lib/money";
-import { ROOM_TYPES } from "@/lib/rooms";
+import type { Room } from "@/lib/rooms";
 
 import { stayQuery, type Search } from "@/lib/search";
 
-type Room = (typeof ROOM_TYPES)[number];
 
 // With nights, the price line shows the stay's total instead of the nightly rate
 export function RoomCard({ room, search }: { room: Room; search?: Search }) {
@@ -20,8 +19,8 @@ export function RoomCard({ room, search }: { room: Room; search?: Search }) {
       <ViewTransition name={`room-photo-${room.slug}`} share="photo-morph" default="none">
         <div className="relative aspect-[4/3.4] overflow-hidden bg-line">
           <Image
-            src={room.photo}
-            alt={room.alt}
+            src={room.photos[0]}
+            alt=""
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover transition-[scale] duration-500 ease-out-strong group-hover:scale-[1.03]"

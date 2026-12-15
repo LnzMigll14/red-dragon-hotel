@@ -8,7 +8,7 @@ import { PriceSummary } from "@/components/booking/price-summary";
 import { formatShortDate } from "@/lib/dates";
 import { HOTEL_PHOTOS } from "@/lib/hotel";
 import { formatPHP } from "@/lib/money";
-import { ROOM_TYPES } from "@/lib/rooms";
+import { getRoom } from "@/lib/rooms";
 import { parseSearch, stayQuery } from "@/lib/search";
 
 export default function RoomPage(props: PageProps<"/rooms/[slug]">) {
@@ -30,8 +30,7 @@ export default function RoomPage(props: PageProps<"/rooms/[slug]">) {
 
 async function RoomDetail({ params, searchParams }: PageProps<"/rooms/[slug]">) {
   const { slug } = await params;
-  // shortcut: rooms come from ROOM_TYPES; Task 5's backend half selects from room_types by slug
-  const room = ROOM_TYPES.find((r) => r.slug === slug);
+  const room = await getRoom(slug);
   if (!room) notFound();
 
   const query = await searchParams;
@@ -46,7 +45,7 @@ async function RoomDetail({ params, searchParams }: PageProps<"/rooms/[slug]">) 
         {/* Same name as the room card's photo and the checkout summary's: the photo glides between them */}
         <ViewTransition name={`room-photo-${room.slug}`} share="photo-morph" default="none">
           <div className="relative aspect-[4/3] overflow-hidden rounded md:row-span-2 md:aspect-auto">
-            <Image src={room.photo} alt={room.alt} fill preload sizes="(min-width: 768px) 66vw, 100vw" className="object-cover" />
+            <Image src={room.photos[0]} alt={`The ${room.name}`} fill preload sizes="(min-width: 768px) 66vw, 100vw" className="object-cover" />
           </div>
         </ViewTransition>
         {HOTEL_PHOTOS.slice(0, 2).map((photo) => (

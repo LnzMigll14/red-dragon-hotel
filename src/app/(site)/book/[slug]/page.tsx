@@ -9,7 +9,7 @@ import { PriceSummary } from "@/components/booking/price-summary";
 import { TextField } from "@/components/ui/text-field";
 import { formatShortDate } from "@/lib/dates";
 import { PAYMENT_METHODS } from "@/lib/payment";
-import { ROOM_TYPES } from "@/lib/rooms";
+import { getRoom } from "@/lib/rooms";
 import { parseSearch, stayQuery } from "@/lib/search";
 
 export default function BookPage(props: PageProps<"/book/[slug]">) {
@@ -31,7 +31,7 @@ export default function BookPage(props: PageProps<"/book/[slug]">) {
 
 async function Checkout({ params, searchParams }: PageProps<"/book/[slug]">) {
   const { slug } = await params;
-  const room = ROOM_TYPES.find((r) => r.slug === slug);
+  const room = await getRoom(slug);
   if (!room) notFound();
 
   const query = await searchParams;
@@ -94,7 +94,7 @@ async function Checkout({ params, searchParams }: PageProps<"/book/[slug]">) {
       <aside aria-label="Booking summary" className="flex h-fit flex-col overflow-hidden rounded border border-line bg-white lg:sticky lg:top-24">
         <ViewTransition name={`room-photo-${room.slug}`} share="photo-morph" default="none">
           <div className="relative aspect-[16/10]">
-            <Image src={room.photo} alt="" fill sizes="380px" className="object-cover" />
+            <Image src={room.photos[0]} alt="" fill sizes="380px" className="object-cover" />
           </div>
         </ViewTransition>
         <div className="flex flex-col gap-4 p-6">

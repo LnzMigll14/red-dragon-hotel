@@ -1,43 +1,50 @@
-// shortcut: hardcoded until the Supabase client exists, then select from room_types where is_active (same field names)
-export const ROOM_TYPES = [
-  {
-    slug: "standard",
-    name: "Standard",
-    capacity: 2,
-    price_per_night_cents: 250000,
-    description: "Queen bed, fine linen and a quiet desk by the window.",
-    photo: "/images/rooms/standard.webp",
-    alt: "Queen bed in ivory linen with a deep-red throw, beside a wooden writing desk at a tall window",
-    amenities: ["Queen bed", "Writing desk by the window", "Rain shower", "Breakfast included", "Wi-Fi"],
-  },
-  {
-    slug: "deluxe",
-    name: "Deluxe",
-    capacity: 3,
-    price_per_night_cents: 400000,
-    description: "King bed, a reading chair and room to spread out.",
-    photo: "/images/rooms/deluxe.webp",
-    alt: "King bed with a red velvet bench at its foot, a leather armchair by the window and walnut-panelled walls",
-    amenities: ["King bed", "Reading chair", "Bath and rain shower", "Breakfast included", "Wi-Fi"],
-  },
-  {
-    slug: "family",
-    name: "Family",
-    capacity: 5,
-    price_per_night_cents: 600000,
-    description: "A bedroom plus a living and dining room for everyone.",
-    photo: "/images/rooms/family.webp",
-    alt: "Living and dining room with a round table for six and a sofa, opening onto a separate bedroom",
-    amenities: ["Separate bedroom", "Living and dining room", "Sofa bed", "Breakfast for five", "Wi-Fi"],
-  },
-  {
-    slug: "dragon-suite",
-    name: "Dragon Suite",
-    capacity: 4,
-    price_per_night_cents: 1200000,
-    description: "Our finest: a private plunge pool above the sea.",
-    photo: "/images/rooms/dragon-suite.webp",
-    alt: "Suite terrace with a private infinity pool and loungers, overlooking palm-covered hills and the sea at sunset",
-    amenities: ["Private plunge pool", "Terrace above the sea", "King bed", "Marble bath", "Breakfast for four", "Butler on call"],
-  },
-];
+import type { Search } from "@/lib/search";
+import { createClient } from "@/lib/supabase/server";
+
+// One row of room_types
+export type Room = {
+  id: string;
+  slug: string;
+  name: string;
+  capacity: number;
+  price_per_night_cents: number;
+  description: string | null;
+  photos: string[];
+  amenities: string[];
+};
+
+export async function getRooms(): Promise<Room[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("room_types")
+    .select()
+    .eq("is_active", true)
+    .order("price_per_night_cents");
+  if (error) throw error;
+  return data;
+}
+
+// null when no room has that slug
+export async function getRoom(slug: string): Promise<Room | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("room_types")
+    .select()
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+// Room types big enough for the party, with at least one room free for the whole stay
+export async function getAvailableRooms({ checkIn, checkOut, guests }: Search): Promise<Room[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("available_room_types", {
+    p_check_in: checkIn,
+    p_check_out: checkOut,
+    p_guests: guests,
+  });
+  if (error) throw error;
+  return data;
+}
