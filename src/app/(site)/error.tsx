@@ -30,7 +30,10 @@ export default function SiteError({ error, retry }: { error: unknown; retry: () 
       }
     >
       <p>
-        The problem is on our side, not yours. Try again in a moment. If it keeps happening, write to{" "}
+        {digest
+          ? "The problem is on our side, not yours. Try again in a moment."
+          : "Check your connection, then try again. If you were booking, look in My bookings first."}{" "}
+        If it keeps happening, write to{" "}
         <a href={`mailto:${HOTEL.email}`} className="font-medium text-ink underline underline-offset-4">
           {HOTEL.email}
         </a>{" "}

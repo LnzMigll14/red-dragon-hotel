@@ -1,7 +1,8 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
+import { requireGuest } from "@/lib/auth";
 import { safeNext } from "@/lib/route-guard";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,7 +16,7 @@ const signInSchema = z.object({
 const signUpSchema = z.object({
   full_name: z.string().trim().min(1).max(100),
   email: z.email(),
-  password: z.string().min(8),
+  password: z.string().min(8).max(72), // Supabase refuses more than 72
 });
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -27,7 +28,11 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
 
   if (error?.code === "invalid_credentials") return { email, error: "That email and password don't match. Try again." };
-  if (error?.code === "email_not_confirmed") return { email, error: "Confirm your email first. The link is in your inbox." };
+  // Supabase only says this once the password is right, so sending a fresh link is safe: the first one lasts an hour
+  if (error?.code === "email_not_confirmed") {
+    const { error: resendError } = await supabase.auth.resend({ type: "signup", email: parsed.data.email });
+    return { email, error: resendError ? "Confirm your email first. The link is in your inbox." : "Confirm your email first. We've just sent you a new link." };
+  }
   if (error) return { email, error: "We couldn't sign you in. Try again in a moment." };
 
   redirect(safeNext(formData.get("next")));
@@ -69,14 +74,24 @@ export async function resetPassword(
   formData: FormData,
 ): Promise<{ done?: boolean; error?: string }> {
   const password = String(formData.get("password") ?? "");
-  if (password.length < 8) return { error: "Use at least 8 characters." };
+  if (password.length < 8 || password.length > 72) return { error: "Use 8 to 72 characters." };
 
-  const supabase = await createClient();
+  const { supabase } = await requireGuest();
   const { error } = await supabase.auth.updateUser({ password });
   if (error?.code === "same_password") return { error: "That's already your password. Choose a new one." };
   if (error) return { error: "We couldn't save your password. Ask for a new link and try again." };
 
   return { done: true };
+}
+
+// Swaps the one-time token from an email for a session
+export async function confirmLink(formData: FormData) {
+  const type = formData.get("type") === "recovery" ? "recovery" : "email";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ type, token_hash: String(formData.get("token_hash")) });
+  // replace: Back must not return to a link that is already used
+  if (error) redirect("/login?error=link", RedirectType.replace);
+  redirect(type === "recovery" ? "/reset-password" : "/welcome", RedirectType.replace);
 }
 
 export async function signOut() {

@@ -19,6 +19,10 @@ export function todayISO(timeZone = "Asia/Manila") {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 
+// The hour at the hotel right now, 0 to 23
+export const hourNow = (timeZone = "Asia/Manila") =>
+  Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+
 // "YYYY-MM-DD" parses as UTC midnight, so the difference is whole days in every time zone
 export function nights(checkIn: string, checkOut: string) {
   if (!checkIn || !checkOut) return 0;

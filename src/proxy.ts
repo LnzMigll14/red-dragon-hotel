@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { routeGuard, type Role } from "@/lib/route-guard";
+import { routeGuard, safeNext, type Role } from "@/lib/route-guard";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -33,12 +33,24 @@ export async function proxy(request: NextRequest) {
     if (profile?.role === "admin") role = "admin";
   }
 
+  // Already signed in: skip the sign-in pages, except to show that an email link failed
+  if (userId && ["/login", "/signup"].includes(pathname) && request.method === "GET" && !request.nextUrl.searchParams.has("error")) {
+    const home = NextResponse.redirect(new URL(safeNext(request.nextUrl.searchParams.get("next")), request.url));
+    response.cookies.getAll().forEach((cookie) => home.cookies.set(cookie));
+    return home;
+  }
+
   const verdict = routeGuard(pathname, role);
   if (verdict === "allow") return response;
+  // A form sent after the session ended: a redirect here would crash the page, so the action answers (requireGuest)
+  if (verdict === "login" && request.method === "POST" && request.headers.has("next-action")) return response;
 
   const target = verdict === "login" ? `/login?next=${encodeURIComponent(pathname + search)}` : "/";
   const redirect = NextResponse.redirect(new URL(target, request.url));
   response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie)); // keep a refreshed session
+  // Sign-up leaves through an email, so remember the stay: the welcome page links back to it
+  if (verdict === "login" && pathname.startsWith("/book/"))
+    redirect.cookies.set("rd-stay", pathname + search, { httpOnly: true, sameSite: "lax", maxAge: 3600, path: "/" });
   return redirect;
 }
 

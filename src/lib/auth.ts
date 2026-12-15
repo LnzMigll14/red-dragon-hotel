@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export async function isSignedIn() {
@@ -25,6 +27,15 @@ export async function getProfile() {
     .single();
   if (error) throw error;
   return { ...data, email: session.claims.email };
+}
+
+// For actions: the signed-in guest, or off to sign in and back to the page the form was on
+export async function requireGuest() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (data) return { supabase, userId: data.claims.sub };
+  const from = new URL((await headers()).get("referer") ?? "/", "http://internal");
+  redirect(`/login?next=${encodeURIComponent(from.pathname + from.search)}`);
 }
 
 // Who the booking is for

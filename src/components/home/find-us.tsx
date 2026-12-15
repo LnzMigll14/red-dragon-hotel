@@ -31,13 +31,6 @@ export function FindUs() {
             {fact.text}
           </p>
         ))}
-        {/* shortcut: placeholder until the address is decided, then link to a Google Maps search for it */}
-        <a
-          href="#visit"
-          className="rounded-sm border border-ink px-6 py-3.5 text-[15px] font-semibold text-ink transition-[background-color,color,scale] duration-150 ease-out-strong hover:bg-ink hover:text-ivory active:scale-[0.97]"
-        >
-          Get directions
-        </a>
       </div>
     </section>
   );

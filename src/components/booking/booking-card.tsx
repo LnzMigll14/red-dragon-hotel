@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { bookingReference, canCancel, paymentLabel, type Booking } from "@/lib/bookings";
+import { arrivalLabel, bookingReference, canCancel, paymentLabel, type Booking } from "@/lib/bookings";
 import { formatLongDate } from "@/lib/dates";
 import { HOTEL } from "@/lib/hotel";
 import { formatPHP } from "@/lib/money";
@@ -18,7 +18,7 @@ export function BookingCard({ booking }: { booking: Booking }) {
   const { type } = booking.room;
   const status = STATUS[booking.status];
   const rows = [
-    ["Arrive", `${formatLongDate(booking.check_in)}, from ${HOTEL.checkIn}`],
+    ["Arrive", arrivalLabel(booking)],
     ["Leave", `${formatLongDate(booking.check_out)}, by ${HOTEL.checkOut}`],
     ["Guests", String(booking.guests)],
     ["Payment", paymentLabel(booking)],

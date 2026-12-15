@@ -2,8 +2,10 @@ import { Suspense, ViewTransition } from "react";
 import { io } from "next/cache";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
+import { ArrivalField } from "@/components/booking/arrival-field";
 import { BookingSteps, StepContent } from "@/components/booking/booking-steps";
 import { PriceSummary } from "@/components/booking/price-summary";
+import { arrivalHours } from "@/lib/arrival";
 import { getGuest } from "@/lib/auth";
 import { formatShortDate } from "@/lib/dates";
 import { PAYMENT_METHODS } from "@/lib/payment";
@@ -50,7 +52,7 @@ async function Checkout({ params, searchParams }: PageProps<"/book/[slug]">) {
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
       <BookingForm searchHref={`/rooms${stayQuery(search)}`}>
         <h1 className="font-display text-4xl leading-[1.05] font-semibold md:text-5xl">
-          How would you like to pay?
+          Complete your booking
         </h1>
 
         <input type="hidden" name="roomTypeId" value={room.id} />
@@ -61,11 +63,13 @@ async function Checkout({ params, searchParams }: PageProps<"/book/[slug]">) {
         {/* The booking belongs to the account, so there is nothing to type again */}
         <div className="flex flex-col gap-3">
           <h2 className="field-label">Lead guest</h2>
-          <p className="text-[17px]">
+          <p className="text-[17px] wrap-anywhere">
             <strong className="font-semibold">{guest.name}</strong>
             <span className="block text-[15px] text-stone">{guest.email}</span>
           </p>
         </div>
+
+        <ArrivalField hours={arrivalHours(search.checkIn)} />
 
         <fieldset className="flex flex-col gap-3">
           <legend className="field-label mb-5">Payment</legend>

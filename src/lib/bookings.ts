@@ -1,11 +1,14 @@
 import { z } from "zod";
-import { todayISO } from "@/lib/dates";
+import { formatArrival } from "@/lib/arrival";
+import { formatLongDate, todayISO } from "@/lib/dates";
+import { HOTEL } from "@/lib/hotel";
 import { createClient } from "@/lib/supabase/server";
 
 export type Booking = {
   id: string;
   check_in: string;
   check_out: string;
+  arrival_hour: number | null; // 15 = between 3 and 4 PM
   guests: number;
   total_cents: number;
   status: "pending" | "confirmed" | "checked_in" | "checked_out" | "cancelled";
@@ -25,6 +28,9 @@ export const canCancel = (b: Booking, today = todayISO()) =>
 // What a guest quotes at the front desk
 export const bookingReference = (id: string) => id.slice(0, 8).toUpperCase();
 
+export const arrivalLabel = (b: Booking) =>
+  `${formatLongDate(b.check_in)}, ${b.arrival_hour === null ? `from ${HOTEL.checkIn}` : formatArrival(b.arrival_hour)}`;
+
 export function paymentLabel(b: Booking) {
   if (b.payment_status === "refunded") return "Refunded";
   if (b.payment_status === "paid") return "Paid";
@@ -33,7 +39,7 @@ export function paymentLabel(b: Booking) {
 }
 
 const FIELDS =
-  "id, check_in, check_out, guests, total_cents, status, payment_method, payment_status, room:rooms(type:room_types(slug, name, photos))";
+  "id, check_in, check_out, arrival_hour, guests, total_cents, status, payment_method, payment_status, room:rooms(type:room_types(slug, name, photos))";
 
 // null when there is no such booking, or it belongs to someone else: the database hides other guests' rows
 export async function getBooking(id: string): Promise<Booking | null> {

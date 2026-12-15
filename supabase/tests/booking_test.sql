@@ -1,5 +1,5 @@
 begin;
-select plan(16);
+select plan(19);
 
 -- ---------- test data: one room type (2 guests, ₱2,500 a night) with a single room ----------
 insert into auth.users (id, email) values
@@ -75,6 +75,17 @@ select throws_ok($$select cancel_booking((select id from bookings where status =
 -- ---------- the cancelled room is free again ----------
 set local request.jwt.claims = '{"sub": "bbbbbbbb-0000-0000-0000-000000000002"}';
 select lives_ok('select pg_temp.book(6, 8)', 'guest B can now book those dates');
+
+-- ---------- arrival time ----------
+-- The arrival time is optional, and starts when check-in opens (2 PM)
+create function pg_temp.book_arriving(p_in int, p_hour int)
+returns bookings language sql as $$
+  select * from create_booking('10000000-0000-0000-0000-000000000001',
+    (now() at time zone 'Asia/Manila')::date + p_in, (now() at time zone 'Asia/Manila')::date + p_in + 1, 2, 'pay_at_hotel', p_hour);
+$$;
+select is((select arrival_hour::int from pg_temp.book_arriving(15, 18)), 18, 'the arrival time is saved');
+select is((select arrival_hour::int from pg_temp.book(16, 17)), null, 'a guest can book without an arrival time');
+select throws_ok('select pg_temp.book_arriving(18, 9)', '23514', null, 'rejects arriving before check-in opens');
 
 select * from finish();
 rollback;

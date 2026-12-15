@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "re
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays, addMonths, formatShortDate, monthOf, nights, todayISO } from "@/lib/dates";
+import { MAX_NIGHTS } from "@/lib/search";
 import { EASE_OUT } from "@/lib/motion";
 import { CalendarMonth } from "./calendar-month";
 
@@ -63,6 +64,9 @@ export function DateRangePicker({ checkIn, checkOut, onChange, open, onOpenChang
   // While choosing check-out, hovering shows the stay before it is clicked
   const rangeEnd = checkOut || (phase === "out" && hovered > checkIn ? hovered : "");
 
+  // While choosing check-out, days past the longest stay are greyed out
+  const maxDay = phase === "out" && checkIn ? addDays(checkIn, MAX_NIGHTS) : "";
+
   function openAt(which: Phase) {
     const target = (which === "out" ? checkOut || checkIn : checkIn) || todayISO();
     // Picking check-out on desktop: keep the check-in month on the left when the stay spans two months
@@ -80,7 +84,7 @@ export function DateRangePicker({ checkIn, checkOut, onChange, open, onOpenChang
 
   function pick(day: string) {
     if (phase === "in" || !checkIn || day <= checkIn) {
-      onChange(day, checkOut > day ? checkOut : "");
+      onChange(day, checkOut > day && checkOut <= addDays(day, MAX_NIGHTS) ? checkOut : "");
       setPhase("out");
       return;
     }
@@ -91,7 +95,7 @@ export function DateRangePicker({ checkIn, checkOut, onChange, open, onOpenChang
 
   function moveFocus(days: number) {
     const next = addDays(focusDay, days);
-    if (next < today) return;
+    if (next < today || (maxDay && next > maxDay)) return;
     const month = monthOf(next);
     const last = addMonths(start, twoUp() ? 1 : 0);
     if (month < start) setViewStart(month);
@@ -179,6 +183,7 @@ export function DateRangePicker({ checkIn, checkOut, onChange, open, onOpenChang
       key={first}
       month={first}
       today={today}
+      maxDay={maxDay}
       checkIn={checkIn}
       checkOut={checkOut}
       rangeEnd={rangeEnd}

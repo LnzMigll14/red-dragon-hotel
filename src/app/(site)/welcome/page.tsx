@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { DarkBehindNav } from "@/components/layout/dark-behind-nav";
 import { getFirstName } from "@/lib/auth";
+import { safeNext } from "@/lib/route-guard";
 
 export const metadata: Metadata = { title: "Welcome", robots: { index: false } };
 
@@ -31,6 +33,7 @@ export default function WelcomePage() {
 // One sequence: the ring draws, the check lands and sends out a ripple, then the words come into focus
 async function Welcome() {
   const name = await getFirstName();
+  const stay = (await cookies()).get("rd-stay")?.value; // set by proxy.ts when checkout sent them to sign in
   const words = name ? ["Welcome,", name] : ["Welcome"];
 
   return (
@@ -60,8 +63,8 @@ async function Welcome() {
         Your account is ready and you&apos;re signed in. All that&apos;s left is choosing your room.
       </p>
       <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 motion-safe:animate-focus-in motion-safe:[animation-delay:1400ms]">
-        <Link href="/rooms" className="button-primary">
-          Find your room
+        <Link href={stay ? safeNext(stay) : "/rooms"} className="button-primary">
+          {stay ? "Continue your booking" : "Find your room"}
         </Link>
         <Link href="/" className="inline-flex min-h-12 items-center font-semibold underline decoration-ivory/40 underline-offset-8 transition-colors duration-150 hover:decoration-ivory">
           Explore the hotel

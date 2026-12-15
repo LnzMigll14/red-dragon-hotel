@@ -18,7 +18,6 @@ const COLUMNS = [
       { text: "Book a room", href: "/rooms" },
       { text: "My bookings", href: "/account/bookings" },
       { text: "My details", href: "/account" },
-      { text: "Sign in", href: "/login" },
     ],
   },
 ];

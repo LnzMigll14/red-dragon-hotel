@@ -75,8 +75,8 @@ function FromAddress() {
           role="alert"
           className="rounded border border-dragon/30 bg-white px-5 py-4 text-[15px]"
         >
-          That link has expired or was already used. If you&apos;ve confirmed
-          your email, sign in below.
+          That link has expired or was already used. Sign in below and we&apos;ll
+          send a new one if you need it, or choose &ldquo;Forgot your password?&rdquo;
         </p>
       )}
     </>

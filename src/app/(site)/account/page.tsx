@@ -30,7 +30,7 @@ async function Details() {
 
   return (
     <div className="grid gap-12 motion-safe:animate-rise lg:grid-cols-[minmax(0,1fr)_380px]">
-      <DetailsForm fullName={profile.full_name ?? ""} phone={profile.phone ?? ""} />
+      <DetailsForm key={profile.email} fullName={profile.full_name ?? ""} phone={profile.phone ?? ""} />
 
       <section aria-labelledby="sign-in-heading" className="flex h-fit flex-col gap-5 rounded border border-line bg-white p-6">
         <h2 id="sign-in-heading" className="font-display text-[28px] leading-tight font-semibold">Signing in</h2>

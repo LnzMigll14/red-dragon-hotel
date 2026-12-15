@@ -13,7 +13,7 @@ export function SignupForm() {
       <p role="status" className="motion-safe:animate-rise rounded border border-line bg-white px-5 py-4 text-[15px]">
         Check your email. We sent a link to <strong>{state.email}</strong> to finish creating your account.
         {/* Supabase sends nothing to an address that already has an account, and won't tell us, so cover both cases */}
-        <span className="mt-2 block text-stone">No email? You may already have an account, so try signing in.</span>
+        <span className="mt-2 block text-stone">No email? You may already have an account, so try signing in. Your first password is the one that counts.</span>
       </p>
     );
   }
@@ -27,12 +27,12 @@ export function SignupForm() {
           </div>
         </div>
       )}
-      <TextField label="Full name" name="full_name" required maxLength={100} autoComplete="name"
+      <TextField label="Full name" name="full_name" required maxLength={100} pattern=".*\S.*" autoComplete="name"
         defaultValue={state?.fullName} error="Enter your full name." />
       <TextField label="Email" name="email" type="email" required autoComplete="email"
         defaultValue={state?.email} error="Enter an email like name@example.com." />
-      <TextField label="Password" name="password" type="password" required minLength={8} autoComplete="new-password"
-        error="Use at least 8 characters." />
+      <TextField label="Password" name="password" type="password" required pattern=".{8,72}" autoComplete="new-password"
+        error="Use 8 to 72 characters." />
       <SubmitButton pendingLabel="Creating your account">Create account</SubmitButton>
     </form>
   );

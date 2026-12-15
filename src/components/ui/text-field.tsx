@@ -24,6 +24,8 @@ export function TextField({ label, error, ...input }: Props) {
       </label>
       <div className="relative">
         <input
+          // Browsers accept "maria@gmail"; ours must have the dot and what follows
+          pattern={input.type === "email" ? ".+@.+\\..+" : undefined}
           {...input}
           type={shown ? "text" : input.type}
           id={id}

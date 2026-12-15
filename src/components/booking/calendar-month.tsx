@@ -5,6 +5,7 @@ const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 type Props = {
   month: string; // its first day, "YYYY-MM-01"
   today: string;
+  maxDay: string; // the last day that can be picked, or ""
   checkIn: string;
   checkOut: string;
   rangeEnd: string; // check-out, or the hovered day while choosing it
@@ -16,7 +17,7 @@ type Props = {
 };
 
 // One month of the date range picker, as an accessible grid of day buttons
-export function CalendarMonth({ month, today, checkIn, checkOut, rangeEnd, focusDay, onPick, onHover, onFocusDay, className }: Props) {
+export function CalendarMonth({ month, today, maxDay, checkIn, checkOut, rangeEnd, focusDay, onPick, onHover, onFocusDay, className }: Props) {
   const title = formatMonth(month);
   const [year, monthNumber] = month.split("-").map(Number);
   const leadingBlanks = new Date(year, monthNumber - 1, 1).getDay();
@@ -56,7 +57,7 @@ export function CalendarMonth({ month, today, checkIn, checkOut, rangeEnd, focus
                 type="button"
                 data-day={day}
                 tabIndex={day === focusDay ? 0 : -1}
-                disabled={day < today}
+                disabled={day < today || (maxDay !== "" && day > maxDay)}
                 aria-label={formatLongDate(day)}
                 onClick={() => onPick(day)}
                 onMouseEnter={() => onHover(day)}

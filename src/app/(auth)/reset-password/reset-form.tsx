@@ -23,8 +23,8 @@ export function ResetForm() {
       {state?.error && (
         <p role="alert" className="rounded border border-dragon/30 bg-white px-5 py-4 text-[15px]">{state.error}</p>
       )}
-      <TextField label="New password" name="password" type="password" required minLength={8} autoComplete="new-password"
-        error="Use at least 8 characters." />
+      <TextField label="New password" name="password" type="password" required pattern=".{8,72}" autoComplete="new-password"
+        error="Use 8 to 72 characters." />
       <SubmitButton pendingLabel="Saving your password">Save new password</SubmitButton>
     </form>
   );

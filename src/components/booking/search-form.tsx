@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Form from "next/form";
+import { useFormStatus } from "react-dom";
 import { nights as nightsBetween } from "@/lib/dates";
 import { DateRangePicker } from "./date-range-picker";
 import { MAX_GUESTS } from "@/lib/search";
@@ -15,11 +16,20 @@ const stepper =
 type Props = { checkIn?: string; checkOut?: string; guests?: number };
 
 export function SearchForm(props: Props) {
- const [checkIn, setCheckIn] = useState(props.checkIn ?? "");
+  const [checkIn, setCheckIn] = useState(props.checkIn ?? "");
   const [checkOut, setCheckOut] = useState(props.checkOut ?? "");
   const [guests, setGuests] = useState(props.guests ?? 2);
   const [pickerOpen, setPickerOpen] = useState(false);
   const nights = nightsBetween(checkIn, checkOut);
+
+  // Back, Forward and the nav change the address without remounting the form, so take its new values
+  const [last, setLast] = useState(props);
+  if (props.checkIn !== last.checkIn || props.checkOut !== last.checkOut || props.guests !== last.guests) {
+    setLast(props);
+    setCheckIn(props.checkIn ?? "");
+    setCheckOut(props.checkOut ?? "");
+    setGuests(props.guests ?? 2);
+  }
 
   return (
     <Form
@@ -73,15 +83,24 @@ export function SearchForm(props: Props) {
         <input type="hidden" name="guests" value={guests} />
       </div>
 
+      <SearchButton nights={nights} />
+    </Form>
+  );
+}
+
+// Says it is searching while the results load: they can take a moment on a slow connection
+function SearchButton({ nights }: { nights: number }) {
+  const { pending } = useFormStatus();
+  return (
       <button
         type="submit"
-        className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-sm border-transparent! bg-dragon px-10 py-3 text-white transition-[transform,background-color] duration-150 ease-out-strong hover:bg-ember active:scale-[0.97] max-lg:mt-2 lg:ml-2"
+        aria-disabled={pending}
+        className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-sm border-transparent! bg-dragon px-10 py-3 text-white transition-[transform,background-color] duration-150 ease-out-strong hover:bg-ember active:scale-[0.97] aria-disabled:pointer-events-none aria-disabled:opacity-80 max-lg:mt-2 lg:ml-2"
       >
-        <span className="text-base font-semibold">Search rooms</span>
+        <span className="text-base font-semibold">{pending ? "Searching…" : "Search rooms"}</span>
         <span className="text-xs text-[#F6D9D3]">
           {nights > 0 ? `${nights} ${nights === 1 ? "night" : "nights"}` : "Pick your dates"}
         </span>
       </button>
-    </Form>
   );
 }

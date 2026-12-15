@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BookingSteps } from "@/components/booking/booking-steps";
+import { getGuest } from "@/lib/auth";
 import { formatLongDate } from "@/lib/dates";
 import { HOTEL } from "@/lib/hotel";
 import { formatPHP } from "@/lib/money";
-import { bookingReference, getBooking, paymentLabel } from "@/lib/bookings";
+import { arrivalLabel, bookingReference, getBooking, paymentLabel } from "@/lib/bookings";
 
 export default function ConfirmedPage({ searchParams }: PageProps<"/book/confirmed">) {
   return (
@@ -24,9 +25,11 @@ async function Confirmation({ searchParams }: Pick<PageProps<"/book/confirmed">,
   const booking = await getBooking(String(id));
   if (booking?.status !== "confirmed") redirect("/account/bookings"); // not theirs, or cancelled since
 
+  const { email } = await getGuest();
+
   const rows = [
     ["Room", booking.room.type.name],
-    ["Arrive", `${formatLongDate(booking.check_in)}, from ${HOTEL.checkIn}`],
+    ["Arrive", arrivalLabel(booking)],
     ["Leave", `${formatLongDate(booking.check_out)}, by ${HOTEL.checkOut}`],
     ["Guests", String(booking.guests)],
     ["Payment", paymentLabel(booking)],
@@ -55,6 +58,7 @@ async function Confirmation({ searchParams }: Pick<PageProps<"/book/confirmed">,
       </h1>
       <p className="text-[17px] text-ink/80 motion-safe:animate-rise motion-safe:[animation-delay:590ms]">
         Your booking reference is <strong className="text-ink">{bookingReference(booking.id)}</strong>.
+        <span className="mt-1 block text-[15px] text-stone wrap-anywhere">We&apos;re emailing the details to {email}.</span>
       </p>
 
       <dl className="w-full divide-y divide-line border-y border-line text-left">

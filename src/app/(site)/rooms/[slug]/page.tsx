@@ -8,7 +8,7 @@ import { PriceSummary } from "@/components/booking/price-summary";
 import { formatShortDate } from "@/lib/dates";
 import { HOTEL_PHOTOS } from "@/lib/hotel";
 import { formatPHP } from "@/lib/money";
-import { getRoom } from "@/lib/rooms";
+import { getAvailableRooms, getRoom } from "@/lib/rooms";
 import { parseSearch, stayQuery } from "@/lib/search";
 
 export default function RoomPage(props: PageProps<"/rooms/[slug]">) {
@@ -37,7 +37,8 @@ async function RoomDetail({ params, searchParams }: PageProps<"/rooms/[slug]">) 
   await io(); // parseSearch reads today's date, which must happen per request, not once at build
   const search = parseSearch(query);
   const fits = search.guests <= room.capacity;
-  const canReserve = search.nights > 0 && fits;
+  const soldOut = search.nights > 0 && fits && !(await getAvailableRooms(search)).some((r) => r.id === room.id);
+  const canReserve = search.nights > 0 && fits && !soldOut;
 
   return (
     <div className="flex flex-col gap-10">
@@ -90,10 +91,14 @@ async function RoomDetail({ params, searchParams }: PageProps<"/rooms/[slug]">) 
           ) : (
             <>
               <p className="text-[15px] text-stone">
-                {fits ? "Choose your dates to see the total." : `This room sleeps up to ${room.capacity}. Try a larger room.`}
+                {soldOut
+                  ? "Sold out for those dates. Try other dates or another room."
+                  : fits
+                    ? "Choose your dates to see the total."
+                    : `This room sleeps up to ${room.capacity}. Try a larger room.`}
               </p>
               <Link href={`/rooms${stayQuery(search)}`} className="button-primary">
-                {fits ? "Check dates" : "See rooms that fit"}
+                {soldOut ? "See available rooms" : fits ? "Check dates" : "See rooms that fit"}
               </Link>
             </>
           )}

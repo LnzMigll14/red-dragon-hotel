@@ -10,7 +10,7 @@ type Props = { children: React.ReactNode; pendingLabel: string };
 export function SubmitButton({ children, pendingLabel }: Props) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" aria-disabled={pending} className="button-primary relative self-start aria-disabled:pointer-events-none">
+    <button type="submit" aria-disabled={pending} className="button-primary relative self-start aria-disabled:pointer-events-none cursor-pointer">
       <span className={`transition-opacity duration-150 ${pending ? "opacity-0" : ""}`}>{children}</span>
       {pending && (
         <span className="absolute inset-0 grid place-items-center">

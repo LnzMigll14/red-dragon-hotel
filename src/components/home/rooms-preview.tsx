@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RoomCard } from "@/components/rooms/room-card";
 import { Reveal } from "@/components/ui/reveal";
+import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { getRooms } from "@/lib/rooms";
 
@@ -27,7 +28,14 @@ export function RoomsPreview() {
 }
 
 async function RoomCards() {
-  const rooms = await getRooms();
+  // Without this, one failed query would replace the whole home page, search form included
+  const rooms = await getRooms().catch((error) => {
+    unstable_rethrow(error); // Next stops the build-time render with an error of its own; let that through
+    console.error(error);
+    return null;
+  });
+  if (!rooms) return <p className="text-stone">We couldn&apos;t load the rooms just now. Refresh the page to try again.</p>;
+
   return (
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {rooms.map((room, i) => (

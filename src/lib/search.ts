@@ -1,7 +1,7 @@
 import { fromISODate, nights as nightsBetween, toISODate, todayISO } from "./dates";
 
 export const MAX_GUESTS = 5;
-const MAX_NIGHTS = 30;
+export const MAX_NIGHTS = 30;
 
 type Params = Record<string, string | string[] | undefined>;
 export type Search = { checkIn: string; checkOut: string; guests: number; nights: number; error?: string };
@@ -19,7 +19,7 @@ export function parseSearch(params: Params, today = todayISO()): Search {
     return { ...NO_STAY, guests: 2, error: `Rooms take 1 to ${MAX_GUESTS} guests.` };
 
   const { checkIn, checkOut } = params;
-  if (checkIn === undefined && checkOut === undefined) return { ...NO_STAY, guests };
+  if (!checkIn && !checkOut) return { ...NO_STAY, guests };
   if (!isISODate(checkIn) || !isISODate(checkOut))
     return { ...NO_STAY, guests, error: "Those dates don't look right." };
   if (checkIn < today) return { ...NO_STAY, guests, error: "Check-in can't be in the past." };

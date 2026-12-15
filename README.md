@@ -6,7 +6,7 @@ It is a portfolio project built to behave like a live product: real database rul
 
 ![Home page: the hotel's lobby at dusk under crystal chandeliers, with the headline "Rooms and suites with a sense of occasion" and a search form for dates and guests](docs/screenshots/home.webp)
 
-> **Status:** in progress. Guests can create an account, search for a free room, book it (paying at the hotel), and view or cancel their stays. Booking emails, card payments and the admin panel are next; see the [roadmap](#roadmap).
+> **Status:** in progress. Guests can create an account, search for a free room, book it (paying at the hotel), and view or cancel their stays. Cancellation emails, card payments and the admin panel are next; see the [roadmap](#roadmap).
 
 ## Contents
 
@@ -72,7 +72,7 @@ The navigation folds into a menu, the form stacks, and the calendar becomes a bo
 - **Floating navigation**: a glass pill that folds its links away while you scroll down and opens again when you scroll back up, with "Book a room" always in reach. It turns to smoky glass over dark sections, and on phones it grows into the menu.
 - **Accounts**: sign-up with email confirmation, sign-in, password reset, and a page to change name and phone. The emails carry the hotel's branding.
 - **Availability search**: shows only room types with a room free for the whole stay and big enough for the party.
-- **Booking**: room, details, confirmation. The database picks the room and works out the price. Guests pay at the hotel for now.
+- **Booking**: room, details, confirmation. The database picks the room and works out the price. Guests pay at the hotel for now. A confirmation email follows.
 - **My bookings**: upcoming and past stays, with free cancellation until the day before arrival.
 - **Database**:
   - Tables for profiles, room types, rooms, bookings and reviews.
@@ -87,7 +87,7 @@ The navigation folds into a menu, the form stacks, and the calendar becomes a bo
 
 **Guests**
 - Pay online with Stripe test cards.
-- Get confirmation and cancellation emails.
+- Get an email when a booking is cancelled.
 - Review a stay after check-out.
 
 **Admins**
@@ -139,7 +139,7 @@ The first run downloads images for a few minutes, then applies the migrations in
 | Local tool | Address |
 |---|---|
 | Supabase Studio (browse the database) | http://127.0.0.1:54323 |
-| Mailpit (sign-up and password emails land here) | http://127.0.0.1:54324 |
+| Mailpit (every email lands here while the database is local) | http://127.0.0.1:54324 |
 
 ### 3. Environment variables
 
@@ -153,7 +153,7 @@ Copy `.env.example` to `.env.local` and fill it in. `.env.local` is git-ignored:
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` in development |
 | `STRIPE_SECRET_KEY` | Stripe **test** secret key (`sk_test_…`) |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret from `stripe listen` (`whsec_…`) |
-| `RESEND_API_KEY` | Resend API key, for booking emails |
+| `RESEND_API_KEY` | Resend API key, for booking emails once the database is live |
 | `EMAIL_FROM` | Sender address, e.g. `onboarding@resend.dev` |
 
 Only variables that start with `NEXT_PUBLIC_` reach the browser.
@@ -317,7 +317,7 @@ The build follows the [plan](docs/superpowers/plans/2026-12-08-red-dragon-hotel.
 - [x] 3. Sign-up, sign-in and route guards
 - [x] 4. Booking functions in the database
 - [x] 5. Room catalog and availability search
-- [ ] 6. Booking flow, my bookings and emails (*booking emails left*)
+- [ ] 6. Booking flow, my bookings and emails (*cancellation email left*)
 - [ ] 7. Stripe test payments and webhook
 - [ ] 8. Admin: rooms and photo uploads
 - [ ] 9. Admin: booking workflow
