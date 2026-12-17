@@ -1,8 +1,9 @@
+import { BookingActions } from "@/components/admin/booking-actions";
 import { formatArrival } from "@/lib/arrival";
 import type { AdminBooking } from "@/lib/admin-bookings";
-import { NEXT_STATUSES, STATUSES, type BookingStatus } from "@/lib/booking-status";
+import { NEXT_STATUSES, STATUSES } from "@/lib/booking-status";
 import { bookingReference } from "@/lib/bookings";
-import { formatShortDate } from "@/lib/dates";
+import { formatShortDate, todayISO } from "@/lib/dates";
 import { formatPHP } from "@/lib/money";
 
 const PAYMENT = {
@@ -11,29 +12,21 @@ const PAYMENT = {
   refunded: { label: "Refunded", style: "bg-[#EFEAE2] text-[#3D3530]" },
 };
 
-// The button that moves a booking to each status
-const VERB: Partial<Record<BookingStatus, string>> = {
-  confirmed: "Confirm",
-  checked_in: "Check in",
-  checked_out: "Check out",
-  cancelled: "Cancel",
-};
-
-const button = "min-h-10 cursor-pointer rounded-sm border px-3 text-[13px] font-semibold transition-colors duration-150";
-const red = `${button} border-dragon bg-dragon text-white hover:border-ember hover:bg-ember`;
-const plain = `${button} border-[#CFC5B5] bg-white hover:border-ink`;
-
 export function BookingRow({ booking }: { booking: AdminBooking }) {
   const status = STATUSES[booking.status];
   const payment = PAYMENT[booking.payment_status];
+  const guest = booking.guest.full_name ?? "Unnamed guest";
   const unpaid = booking.payment_status === "unpaid" && booking.status !== "cancelled";
-  // A guest can't check out before paying
-  const next = NEXT_STATUSES[booking.status].filter((s) => s !== "checked_out" || !unpaid);
+  const next = NEXT_STATUSES[booking.status].filter((step) => {
+    if (step === "checked_in") return booking.check_in <= todayISO(); // not before the day they arrive
+    if (step === "checked_out") return !unpaid; // pay before you leave
+    return true;
+  });
 
   return (
     <tr className="border-t border-line align-middle [&>td]:px-4 [&>td]:py-3">
       <td className="tracking-wide text-ink/80 tabular-nums">{bookingReference(booking.id)}</td>
-      <th scope="row" className="px-4 py-3 text-left font-semibold">{booking.guest.full_name}</th>
+      <th scope="row" className="px-4 py-3 text-left font-semibold">{guest}</th>
       <td>
         <span className="font-medium tabular-nums">{booking.room.number}</span>
         <span className="block text-[13px] text-stone">{booking.room.type.name}</span>
@@ -54,15 +47,12 @@ export function BookingRow({ booking }: { booking: AdminBooking }) {
           {status.label}
         </span>
       </td>
-      <td>
-        {/* The buttons start working in the next part */}
-        <div className="flex justify-end gap-1.5 whitespace-nowrap">
-          {unpaid && <button type="button" className={plain}>Mark paid</button>}
-          {next.map((s) => (
-            <button key={s} type="button" className={s === "cancelled" ? plain : red}>{VERB[s]}</button>
-          ))}
-          {!unpaid && next.length === 0 && <span className="text-[13px] text-stone">No further steps</span>}
-        </div>
+      <td className="text-right">
+        {unpaid || next.length > 0 ? (
+          <BookingActions bookingId={booking.id} guest={guest} unpaid={unpaid} next={next} />
+        ) : (
+          <span className="text-[13px] text-stone">No further steps</span>
+        )}
       </td>
     </tr>
   );
