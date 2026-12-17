@@ -12,6 +12,9 @@ export function routeGuard(path: string, role: Role): "allow" | "login" | "forbi
   return "allow";
 }
 
+// Where an admin lands after sign-in, unless they were on their way to another page
+export const ADMIN_HOME = "/admin/bookings";
+
 // Where to go after sign-in. Only our own pages: a link could carry ?next=https://evil.example
 export function safeNext(next: unknown): string {
   const here = "http://internal";

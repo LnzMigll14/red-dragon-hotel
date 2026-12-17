@@ -17,8 +17,8 @@ insert into rooms (id, room_type_id, number) values
   ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000002', '102');
 
 insert into bookings (user_id, room_id, check_in, check_out, guests, total_cents, payment_method) values
-  ('aaaaaaaa-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '2027-01-10', '2027-01-12', 1, 500000, 'online'),
-  ('bbbbbbbb-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000002', '2027-02-10', '2027-02-12', 1, 500000, 'online');
+  ('aaaaaaaa-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '2027-01-10', '2027-01-12', 1, 500000, 'pay_at_hotel'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000002', '2027-02-10', '2027-02-12', 1, 500000, 'pay_at_hotel');
 
 -- ---------- act as guest A ----------
 set local role authenticated;
@@ -33,7 +33,7 @@ select is((select count(*)::int from bookings), 1, 'guest sees only their own bo
 select throws_ok(
   $$insert into bookings (user_id, room_id, check_in, check_out, guests, total_cents, payment_method)
     values ('aaaaaaaa-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001',
-            '2027-03-10', '2027-03-12', 1, 1, 'online')$$,
+            '2027-03-10', '2027-03-12', 1, 1, 'pay_at_hotel')$$,
   '42501', null, 'guest cannot insert a booking directly (and pick their own price)');
 
 select is((select count(*)::int from room_types), 1, 'guest cannot see a retired room type they never booked');

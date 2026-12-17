@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { routeGuard, safeNext, type Role } from "@/lib/route-guard";
+import { ADMIN_HOME, routeGuard, safeNext, type Role } from "@/lib/route-guard";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -26,24 +26,28 @@ export async function proxy(request: NextRequest) {
   const userId = data?.claims.sub;
   const { pathname, search } = request.nextUrl;
 
+  const signInPage = ["/login", "/signup"].includes(pathname);
+
   let role: Role = userId ? "guest" : null;
-  // Only admin pages need the real role, so other pages skip the database
-  if (userId && pathname.startsWith("/admin")) {
+  // Only admin and sign-in pages need the real role, so other pages skip the database
+  if (userId && (signInPage || pathname.startsWith("/admin"))) {
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
     if (profile?.role === "admin") role = "admin";
   }
 
   // Already signed in: skip the sign-in pages, except to show that an email link failed
-  if (userId && ["/login", "/signup"].includes(pathname) && request.method === "GET" && !request.nextUrl.searchParams.has("error")) {
-    const home = NextResponse.redirect(new URL(safeNext(request.nextUrl.searchParams.get("next")), request.url));
+  if (userId && signInPage && request.method === "GET" && !request.nextUrl.searchParams.has("error")) {
+    const next = safeNext(request.nextUrl.searchParams.get("next"));
+    const home = NextResponse.redirect(new URL(next === "/" && role === "admin" ? ADMIN_HOME : next, request.url));
     response.cookies.getAll().forEach((cookie) => home.cookies.set(cookie));
     return home;
   }
 
   const verdict = routeGuard(pathname, role);
   if (verdict === "allow") return response;
-  // A form sent after the session ended: a redirect here would crash the page, so the action answers (requireGuest)
-  if (verdict === "login" && request.method === "POST" && request.headers.has("next-action")) return response;
+  // A form sent after the session or the admin role ended: a redirect here would crash the page, so the action answers.
+  // Every action must check its own visitor (requireGuest, and the database for admins)
+  if (request.method === "POST" && request.headers.has("next-action")) return response;
 
   const target = verdict === "login" ? `/login?next=${encodeURIComponent(pathname + search)}` : "/";
   const redirect = NextResponse.redirect(new URL(target, request.url));

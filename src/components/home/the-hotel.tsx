@@ -3,7 +3,7 @@ import { Reveal, RevealImage } from "@/components/ui/reveal";
 import { HOTEL } from "@/lib/hotel";
 import { HOTEL_PHOTOS } from "@/lib/hotel";
 
-const FACTS = ["Breakfast included", `Check-in from ${HOTEL.checkIn}`, "Lobby lounge & bar", "Pay online or at the desk"];
+const FACTS = ["Breakfast included", `Check-in from ${HOTEL.checkIn}`, "Lobby lounge & bar", "Pay at the front desk"];
 
 // The first photo fills the left column; the other two stack on the right
 

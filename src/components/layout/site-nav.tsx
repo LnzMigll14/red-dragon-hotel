@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { signOut } from "@/app/(auth)/actions";
 import { LogoMark } from "@/components/ui/logo";
-import { isUnder } from "@/lib/route-guard";
+import { ADMIN_HOME, isUnder, type Role } from "@/lib/route-guard";
 
 const NAV_LINKS = [
   { name: "Rooms & suites", href: "/rooms" },
@@ -28,7 +28,7 @@ const glide = "ease-glide motion-reduce:transition-none";
 
 // A floating glass pill. On desktop the links fold away while you scroll down and return when you scroll
 // back up; "Book a room" always stays. On phones the pill grows into the menu.
-export function SiteNav({ signedIn }: { signedIn: Promise<boolean> }) {
+export function SiteNav({ role }: { role: Promise<Role> }) {
   const [expanded, setExpanded] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const { scrollY } = useScroll();
@@ -101,7 +101,7 @@ export function SiteNav({ signedIn }: { signedIn: Promise<boolean> }) {
             className={`hidden transition-[grid-template-columns,opacity,filter] duration-500 md:grid ${glide} ${expanded ? "grid-cols-[1fr]" : "grid-cols-[0fr] opacity-0 blur-sm"}`}
           >
             <div className="min-w-0 overflow-hidden">
-              <AtPath>{(pathname) => <BarLinks pathname={pathname} signedIn={signedIn} />}</AtPath>
+              <AtPath>{(pathname) => <BarLinks pathname={pathname} role={role} />}</AtPath>
             </div>
           </div>
 
@@ -142,7 +142,7 @@ export function SiteNav({ signedIn }: { signedIn: Promise<boolean> }) {
           className={`grid transition-[grid-template-columns,grid-template-rows] duration-500 md:hidden ${glide} ${menuOpen ? "grid-cols-[1fr] grid-rows-[1fr]" : "grid-cols-[0fr] grid-rows-[0fr]"}`}
         >
           <div className="min-h-0 min-w-0 overflow-hidden">
-            <AtPath>{(pathname) => <MenuLinks pathname={pathname} signedIn={signedIn} close={() => setMenuOpen(false)} />}</AtPath>
+            <AtPath>{(pathname) => <MenuLinks pathname={pathname} role={role} close={() => setMenuOpen(false)} />}</AtPath>
           </div>
         </div>
       </nav>
@@ -150,10 +150,10 @@ export function SiteNav({ signedIn }: { signedIn: Promise<boolean> }) {
   );
 }
 
-type LinksProps = { pathname?: string; signedIn: Promise<boolean> };
+type LinksProps = { pathname?: string; role: Promise<Role> };
 
 // The desktop links, with one soft pill that glides to whichever link you point at, then back to the current page
-function BarLinks({ pathname, signedIn }: LinksProps) {
+function BarLinks({ pathname, role }: LinksProps) {
   const box = useRef<HTMLDivElement>(null);
   // moving: glide there. Otherwise it was hidden, so it fades in where it's needed instead of flying in.
   const [pill, setPill] = useState({ x: 0, width: 0, shown: false, moving: false });
@@ -195,13 +195,13 @@ function BarLinks({ pathname, signedIn }: LinksProps) {
           {link.name}
         </Link>
       ))}
-      <AccountLink pathname={pathname} signedIn={signedIn} className={`relative ${barLink}`} />
+      <AccountLink pathname={pathname} role={role} className={`relative ${barLink}`} />
     </div>
   );
 }
 
 // The phone menu's links, which come into focus one after another as the pill opens
-function MenuLinks({ pathname, signedIn, close }: LinksProps & { close: () => void }) {
+function MenuLinks({ pathname, role, close }: LinksProps & { close: () => void }) {
   const item = (i: number) => ({
     style: { "--i": i } as React.CSSProperties,
     className: `translate-y-2.5 opacity-0 blur-sm transition-[opacity,filter,translate] duration-200 group-data-open/nav:translate-y-0 group-data-open/nav:opacity-100 group-data-open/nav:blur-none group-data-open/nav:delay-[calc(80ms+var(--i)*45ms)] group-data-open/nav:duration-500 ${glide}`,
@@ -217,7 +217,7 @@ function MenuLinks({ pathname, signedIn, close }: LinksProps & { close: () => vo
         </li>
       ))}
       <li {...item(NAV_LINKS.length)}>
-        <AccountLink pathname={pathname} signedIn={signedIn} className={menuLink} onClick={close} />
+        <AccountLink pathname={pathname} role={role} className={menuLink} onClick={close} />
       </li>
     </ul>
   );
@@ -245,7 +245,7 @@ function ReadPath({ children }: { children: (pathname: string) => React.ReactNod
 
 type AccountProps = LinksProps & { className: string; onClick?: () => void };
 
-// "Sign in" or "Sign out". The session is only known per request, so it streams in after the instant shell;
+// "Sign in" or "Sign out", and the way back to the front desk for admins. The session is only known per request, so it streams in after the instant shell;
 // until then an invisible "Sign in" holds the space.
 function AccountLink(props: AccountProps) {
   return (
@@ -261,16 +261,24 @@ function AccountLink(props: AccountProps) {
   );
 }
 
-function AccountLinkReady({ pathname, signedIn, className, onClick }: AccountProps) {
-  if (!use(signedIn))
+function AccountLinkReady({ pathname, role, className, onClick }: AccountProps) {
+  const who = use(role);
+  if (!who)
     return (
       <Link href="/login" aria-current={current(pathname, "/login")} className={className} onClick={onClick}>
         Sign in
       </Link>
     );
   return (
-    <form action={signOut} onSubmit={onClick}>
-      <button type="submit" className={`${className} w-full cursor-pointer text-left`}>Sign out</button>
-    </form>
+    <>
+      {who === "admin" && (
+        <Link href={ADMIN_HOME} className={className} onClick={onClick}>
+          Front desk
+        </Link>
+      )}
+      <form action={signOut} onSubmit={onClick}>
+        <button type="submit" className={`${className} w-full cursor-pointer text-left`}>Sign out</button>
+      </form>
+    </>
   );
 }

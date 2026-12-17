@@ -250,6 +250,7 @@ test('formatPHP', () => expect(formatPHP(250000)).toBe('₱2,500.00'));
 **Files:**
 - Create: `src/lib/server/stripe.ts`, `src/lib/server/payments.ts`, `src/app/api/stripe/webhook/route.ts`, `src/app/book/success/page.tsx`
 - Modify: `src/app/book/actions.ts` (online branch)
+- Create a migration that drops `bookings_no_online_yet`, which blocks online bookings until this task is done
 - Test: `tests/unit/payments.test.ts`
 
 **Interfaces:**

@@ -19,20 +19,20 @@ insert into rooms (id, room_type_id, number)
 -- a booking for 10 to 12 Jan
 insert into bookings (user_id, room_id, check_in, check_out, guests, total_cents, payment_method)
   values ('00000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001',
-          '2027-01-10', '2027-01-12', 1, 500000, 'online');
+          '2027-01-10', '2027-01-12', 1, 500000, 'pay_at_hotel');
 
 -- 3. an overlapping booking (11 to 13 Jan) must be rejected
 select throws_ok(
   $$insert into bookings (user_id, room_id, check_in, check_out, guests, total_cents, payment_method)
     values ('00000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001',
-            '2027-01-11', '2027-01-13', 1, 1, 'online')$$,
+            '2027-01-11', '2027-01-13', 1, 1, 'pay_at_hotel')$$,
   '23P01', null, 'overlapping booking rejected');
 
 -- 4. but checking in the day the last guest leaves is fine
 select lives_ok(
   $$insert into bookings (user_id, room_id, check_in, check_out, guests, total_cents, payment_method)
     values ('00000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001',
-            '2027-01-12', '2027-01-14', 1, 1, 'online')$$,
+            '2027-01-12', '2027-01-14', 1, 1, 'pay_at_hotel')$$,
   'same-day turnover allowed');
 
 -- 5. signing up automatically creates a profile

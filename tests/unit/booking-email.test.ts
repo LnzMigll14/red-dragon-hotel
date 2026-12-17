@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type { Booking } from "@/lib/bookings";
-import { bookingConfirmedEmail } from "@/lib/server/booking-email";
+import { bookingCancelledEmail, bookingConfirmedEmail } from "@/lib/server/booking-email";
 import { sendEmail } from "@/lib/server/send-email";
 
 const send = vi.hoisted(() => vi.fn());
@@ -37,6 +37,18 @@ test("carries everything the guest needs, in both versions", () => {
 
 test("doesn't offer cancelling on the day of arrival", () => {
   expect(bookingConfirmedEmail({ ...booking, check_in: "2020-01-01" }, "Maria", site).text).not.toContain("cancel for free");
+});
+
+test("the cancelled email says who cancelled, and what happens to the money", () => {
+  const cancelled: Booking = { ...booking, status: "cancelled" };
+  const byGuest = bookingCancelledEmail(cancelled, "Maria Santos", site, "guest").text;
+  expect(byGuest).toContain("Maria, your booking has been cancelled, as you asked.");
+  expect(byGuest).toContain("Payment: Nothing to pay");
+  expect(byGuest).not.toContain("cancel for free");
+
+  const byDesk = bookingCancelledEmail({ ...cancelled, payment_status: "refunded" }, undefined, site, "front desk").text;
+  expect(byDesk).toContain("Your booking has been cancelled by the front desk.");
+  expect(byDesk).toContain("Payment: ₱8,000 refunded");
 });
 
 test("a name can't add its own HTML", () => {

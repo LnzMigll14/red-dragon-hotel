@@ -24,7 +24,7 @@ export function BookingActions({ bookingId, guest, unpaid, next }: Props) {
 
   // Cancelling can't be undone, so ask first
   const confirmCancel = (event: React.MouseEvent) => {
-    if (!window.confirm(`Cancel the booking for ${guest}? This can't be undone.`)) event.preventDefault();
+    if (!window.confirm(`Cancel the booking for ${guest}? They'll get an email, and this can't be undone.`)) event.preventDefault();
   };
 
   return (

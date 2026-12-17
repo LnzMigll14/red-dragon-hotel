@@ -1,10 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
-import { requireGuest } from "@/lib/auth";
-import { bookingReference } from "@/lib/bookings";
+import { getGuest, requireGuest } from "@/lib/auth";
+import { bookingReference, getBooking } from "@/lib/bookings";
 import { bookingErrorMessage } from "@/lib/errors";
+import { bookingCancelledEmail } from "@/lib/server/booking-email";
+import { sendEmail } from "@/lib/server/send-email";
 
 const detailsSchema = z.object({
   full_name: z.string().trim().min(1).max(100),
@@ -43,6 +46,12 @@ export async function cancelBooking(_prev: string | null, formData: FormData): P
     if (error.code !== "P0001") console.error(error); // P0001 is one of our own messages; the rest are real faults
     return bookingErrorMessage(error);
   }
+
+  after(async () => {
+    const [booking, guest] = await Promise.all([getBooking(id), getGuest()]);
+    if (booking && guest.email)
+      await sendEmail(guest.email, bookingCancelledEmail(booking, guest.name, process.env.NEXT_PUBLIC_SITE_URL!, "guest"));
+  });
 
   redirect(`/account/bookings?cancelled=${bookingReference(id)}`); // loads the stays again, with a confirmation on top
 }

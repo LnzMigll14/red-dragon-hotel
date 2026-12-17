@@ -1,11 +1,15 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import type { Role } from "@/lib/route-guard";
 import { createClient } from "@/lib/supabase/server";
 
-export async function isSignedIn() {
+// For the menu. Signed-out visitors cost no database query; if the query fails, an admin just sees the guest menu
+export async function getRole(): Promise<Role> {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  return Boolean(data);
+  if (!data) return null;
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.claims.sub).maybeSingle();
+  return profile?.role === "admin" ? "admin" : "guest";
 }
 
 // The name given at sign-up travels inside the session, so this needs no database query

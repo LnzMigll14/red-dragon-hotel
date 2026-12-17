@@ -10,32 +10,71 @@ const escape = (s: string) =>
 const SANS = "font-family:Inter,Arial,sans-serif;";
 const SERIF = "font-family:Georgia,'Times New Roman',serif; font-weight:400;";
 
+type Content = {
+  subject: string;
+  title: string;
+  intro: string;
+  rows: [string, string][];
+  note: string; // the small print under the button
+};
+
+export function bookingConfirmedEmail(booking: Booking, name: string | undefined, siteUrl: string) {
+  return bookingEmail(booking, siteUrl, {
+    subject: "Your Red Dragon Hotel booking is confirmed",
+    title: "Your room is waiting",
+    intro: `${greet(name)} booking is confirmed. Show this reference at the front desk when you arrive.`,
+    rows: [
+      ["Room", booking.room.type.name],
+      ["Arrive", arrivalLabel(booking)],
+      ["Leave", `${formatLongDate(booking.check_out)}, by ${HOTEL.checkOut}`],
+      ["Guests", String(booking.guests)],
+      ["Payment", paymentLabel(booking)],
+      ["Total", formatPHP(booking.total_cents, { whole: true })],
+    ],
+    note: canCancel(booking)
+      ? "Plans changed? You can cancel for free in My bookings until the day before you arrive."
+      : `Need to change something? Write to ${HOTEL.email}.`,
+  });
+}
+
+// cancelledBy: the guest knows why they cancelled; when the front desk did it, they need someone to ask
+export function bookingCancelledEmail(
+  booking: Booking, name: string | undefined, siteUrl: string, cancelledBy: "guest" | "front desk",
+) {
+  const total = formatPHP(booking.total_cents, { whole: true });
+  return bookingEmail(booking, siteUrl, {
+    subject: "Your Red Dragon Hotel booking is cancelled",
+    title: "Your booking is cancelled",
+    intro: `${greet(name)} booking has been cancelled${cancelledBy === "guest" ? ", as you asked" : " by the front desk"}. You don't need to do anything else.`,
+    rows: [
+      ["Room", booking.room.type.name],
+      ["Arrive", formatLongDate(booking.check_in)],
+      ["Leave", formatLongDate(booking.check_out)],
+      ["Payment", booking.payment_status === "refunded" ? `${total} refunded` : paymentLabel(booking)],
+    ],
+    note: `${cancelledBy === "guest" ? "Didn't cancel this yourself?" : "Not expecting this?"} Write to ${HOTEL.email} and the front desk will help.`,
+  });
+}
+
+// "Maria, your", or "Your" when there is no name
+function greet(name: string | undefined) {
+  const firstName = name?.trim().split(/\s+/)[0];
+  return firstName ? `${firstName}, your` : "Your";
+}
+
 // The same design as supabase/templates/confirmation.html.
 // Email rules: tables and inline styles only. Many mail apps ignore <style>, flexbox and web fonts
-export function bookingConfirmedEmail(booking: Booking, name: string | undefined, siteUrl: string) {
+function bookingEmail(booking: Booking, siteUrl: string, { subject, title, intro, rows, note }: Content) {
   const reference = bookingReference(booking.id);
-  const firstName = name?.trim().split(/\s+/)[0];
-  const intro = `${firstName ? `${firstName}, your` : "Your"} booking is confirmed. Show this reference at the front desk when you arrive.`;
-  const changes = canCancel(booking)
-    ? "Plans changed? You can cancel for free in My bookings until the day before you arrive."
-    : `Need to change something? Write to ${HOTEL.email}.`;
   const bookingsUrl = `${siteUrl}/account/bookings`;
-  const rows = [
-    ["Room", booking.room.type.name],
-    ["Arrive", arrivalLabel(booking)],
-    ["Leave", `${formatLongDate(booking.check_out)}, by ${HOTEL.checkOut}`],
-    ["Guests", String(booking.guests)],
-    ["Payment", paymentLabel(booking)],
-    ["Total", formatPHP(booking.total_cents, { whole: true })],
-  ];
 
   const text = [
-    "Your room is waiting",
+    title,
     intro,
     `Booking reference: ${reference}`,
     rows.map(([label, value]) => `${label}: ${value}`).join("\n"),
     `My bookings: ${bookingsUrl}`,
-    changes,
+    note,
     `Red Dragon Hotel\n${HOTEL.street}, ${HOTEL.district}`,
   ].join("\n\n");
 
@@ -45,10 +84,10 @@ export function bookingConfirmedEmail(booking: Booking, name: string | undefined
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light only">
-  <title>Your booking is confirmed</title>
+  <title>${subject}</title>
 </head>
 <body style="margin:0; padding:0; background-color:#F3EDE2;">
-  <div style="display:none; max-height:0; overflow:hidden; opacity:0;">${escape(`${booking.room.type.name}, ${arrivalLabel(booking)}. Reference ${reference}.`)}</div>
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0;">${escape(`${booking.room.type.name}, ${formatLongDate(booking.check_in)}. Reference ${reference}.`)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F3EDE2">
     <tr>
       <td align="center" style="padding:40px 16px;">
@@ -68,7 +107,7 @@ export function bookingConfirmedEmail(booking: Booking, name: string | undefined
           </tr>
           <tr>
             <td align="center" style="padding:44px 32px 0;">
-              <h1 style="margin:0; ${SERIF} font-size:34px; line-height:1.15; color:#17120F;">Your room is waiting</h1>
+              <h1 style="margin:0; ${SERIF} font-size:34px; line-height:1.15; color:#17120F;">${title}</h1>
               <p style="margin:18px auto 0; max-width:400px; ${SANS} font-size:16px; line-height:1.65; color:#453F3A; word-break:break-word;">${escape(intro)}</p>
               <p style="margin:28px 0 0; ${SANS} font-size:13px; line-height:1.6; color:#6B625A;">Booking reference</p>
               <p style="margin:4px 0 0; ${SANS} font-size:24px; line-height:1.3; font-weight:600; letter-spacing:0.08em; color:#17120F;">${reference}</p>
@@ -101,7 +140,7 @@ export function bookingConfirmedEmail(booking: Booking, name: string | undefined
           </tr>
           <tr>
             <td style="padding:28px 32px 40px;">
-              <p style="margin:0; ${SANS} font-size:13px; line-height:1.6; color:#6B625A; text-align:center;">${changes}</p>
+              <p style="margin:0; ${SANS} font-size:13px; line-height:1.6; color:#6B625A; text-align:center;">${note}</p>
             </td>
           </tr>
         </table>
@@ -114,5 +153,5 @@ export function bookingConfirmedEmail(booking: Booking, name: string | undefined
 </body>
 </html>`;
 
-  return { subject: "Your Red Dragon Hotel booking is confirmed", html, text };
+  return { subject, html, text };
 }

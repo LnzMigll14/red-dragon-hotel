@@ -33,7 +33,8 @@ select throws_ok('select pg_temp.book(5, 36)', 'P0001', 'invalid_dates', 'reject
 select throws_ok('select pg_temp.book(5, 7, 3)', 'P0001', 'too_many_guests', 'rejects 3 guests in a room for 2');
 
 select is((select total_cents from pg_temp.book(5, 7)), 500000, 'the database works out the total: 2 nights = ₱5,000');
-select is((select status from pg_temp.book(10, 12, 2, 'online')), 'pending', 'paying online waits for the payment');
+select throws_ok($$select pg_temp.book(10, 12, 2, 'online')$$, '23514', null, 'paying online is closed until Stripe can take the money');
+select pg_temp.book(10, 12);  -- marked as paid below
 
 -- ---------- a visitor who isn't signed in ----------
 set local role anon;
@@ -50,11 +51,11 @@ set local request.jwt.claims = '{"sub": "bbbbbbbb-0000-0000-0000-000000000002"}'
 select throws_ok('select pg_temp.book(6, 8)', 'P0001', 'no_availability', 'the last room cannot be booked twice');
 
 reset role;  -- the owner can see every booking, so it can look up guest A's
-select set_config('test.paid', (select id::text from bookings where status = 'pending'
+select set_config('test.paid', (select id::text from bookings where check_in = (now() at time zone 'Asia/Manila')::date + 10
   and user_id = 'aaaaaaaa-0000-0000-0000-000000000001'), true);
-select set_config('test.hotel', (select id::text from bookings where status = 'confirmed'
+select set_config('test.hotel', (select id::text from bookings where check_in = (now() at time zone 'Asia/Manila')::date + 5
   and user_id = 'aaaaaaaa-0000-0000-0000-000000000001'), true);
-update bookings set status = 'confirmed', payment_status = 'paid' where id = current_setting('test.paid')::uuid;
+update bookings set payment_status = 'paid' where id = current_setting('test.paid')::uuid;
 set local role authenticated;
 
 select throws_ok($$select cancel_booking(current_setting('test.hotel')::uuid)$$,

@@ -6,7 +6,7 @@ It is a portfolio project built to behave like a live product: real database rul
 
 ![Home page: the hotel's lobby at dusk under crystal chandeliers, with the headline "Rooms and suites with a sense of occasion" and a search form for dates and guests](docs/screenshots/home.webp)
 
-> **Status:** in progress. Guests can create an account, search for a free room, book it (paying at the hotel), and view or cancel their stays. Cancellation emails, card payments and the admin panel are next; see the [roadmap](#roadmap).
+> **Status:** in progress. Guests can create an account, search for a free room, book it (paying at the hotel), and view or cancel their stays. At the front desk, admins can check guests in and out, take payment and cancel. Card payments and the rest of the admin panel are next; see the [roadmap](#roadmap).
 
 ## Contents
 
@@ -72,8 +72,9 @@ The navigation folds into a menu, the form stacks, and the calendar becomes a bo
 - **Floating navigation**: a glass pill that folds its links away while you scroll down and opens again when you scroll back up, with "Book a room" always in reach. It turns to smoky glass over dark sections, and on phones it grows into the menu.
 - **Accounts**: sign-up with email confirmation, sign-in, password reset, and a page to change name and phone. The emails carry the hotel's branding.
 - **Availability search**: shows only room types with a room free for the whole stay and big enough for the party.
-- **Booking**: room, details, confirmation. The database picks the room and works out the price. Guests pay at the hotel for now. A confirmation email follows.
+- **Booking**: room, details, confirmation. The database picks the room and works out the price. Guests pay at the hotel for now. A confirmation email follows, and another if the stay is cancelled.
 - **My bookings**: upcoming and past stays, with free cancellation until the day before arrival.
+- **Front desk** (`/admin/bookings`, admins only): every booking, with search and a status filter. Admins confirm, check in, check out, mark as paid and cancel; the database refuses skipped steps.
 - **Database**:
   - Tables for profiles, room types, rooms, bookings and reviews.
   - A constraint that makes double-booking a room impossible.
@@ -87,13 +88,10 @@ The navigation folds into a menu, the form stacks, and the calendar becomes a bo
 
 **Guests**
 - Pay online with Stripe test cards.
-- Get an email when a booking is cancelled.
 - Review a stay after check-out.
 
 **Admins**
 - Manage room types and their photos, and the physical rooms.
-- Move bookings through check-in and check-out.
-- Mark pay-at-hotel bookings as paid.
 - See occupancy, arrivals, departures and monthly revenue.
 
 ## Tech stack
@@ -188,6 +186,7 @@ src/
     (site)/               the public site, booking and account pages, wrapped in the nav and footer
     (auth)/               sign-up, sign-in and password reset
     auth/confirm/         where the links in our emails land
+    admin/                the front desk: bookings
     globals.css           brand colours, fonts, animations and shared utilities
     layout.tsx            fonts, metadata and the motion provider
   components/
@@ -195,6 +194,7 @@ src/
     home/                 hero, rooms-preview, the-hotel, find-us
     rooms/                room cards and search results
     booking/              search form, date picker, checkout steps, booking card, cancel form
+    admin/                front desk menu, booking rows and their buttons
     ui/                   logo mark, form field, submit button, error screen, scroll reveal
     motion-provider.tsx   makes every animation respect reduced motion
   lib/                    plain TypeScript, no React
@@ -317,10 +317,10 @@ The build follows the [plan](docs/superpowers/plans/2026-12-08-red-dragon-hotel.
 - [x] 3. Sign-up, sign-in and route guards
 - [x] 4. Booking functions in the database
 - [x] 5. Room catalog and availability search
-- [ ] 6. Booking flow, my bookings and emails (*cancellation email left*)
+- [x] 6. Booking flow, my bookings and emails
 - [ ] 7. Stripe test payments and webhook
 - [ ] 8. Admin: rooms and photo uploads
-- [ ] 9. Admin: booking workflow
+- [x] 9. Admin: booking workflow
 - [ ] 10. Admin: dashboard stats
 - [ ] 11. Reviews
 - [ ] 12. Seed data, end-to-end test and deployment

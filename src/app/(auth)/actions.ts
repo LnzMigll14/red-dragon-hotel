@@ -3,7 +3,7 @@
 import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { requireGuest } from "@/lib/auth";
-import { safeNext } from "@/lib/route-guard";
+import { ADMIN_HOME, safeNext } from "@/lib/route-guard";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { email: string; fullName?: string; error?: string; sent?: boolean } | null;
@@ -25,7 +25,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   if (!parsed.success) return { email, error: "Enter your email and password." };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
 
   if (error?.code === "invalid_credentials") return { email, error: "That email and password don't match. Try again." };
   // Supabase only says this once the password is right, so sending a fresh link is safe: the first one lasts an hour
@@ -35,7 +35,12 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   }
   if (error) return { email, error: "We couldn't sign you in. Try again in a moment." };
 
-  redirect(safeNext(formData.get("next")));
+  const next = safeNext(formData.get("next"));
+  if (next === "/") {
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user!.id).maybeSingle();
+    if (profile?.role === "admin") redirect(ADMIN_HOME);
+  }
+  redirect(next);
 }
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
